@@ -7,6 +7,8 @@ import { z } from 'zod'
 
 import { DEMO_CREDENTIALS, login } from '@/api/auth'
 import { ApiError } from '@/api/types'
+import loginBgDark from '@/assets/login/login-bg-dark.jpg'
+import loginBgLight from '@/assets/login/login-bg-light.jpg'
 import { Surface } from '@/components/common/surface'
 import { BrandMark } from '@/components/layout/brand-mark'
 import { Button } from '@/components/ui/button'
@@ -81,102 +83,139 @@ export function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-svh items-center justify-center bg-canvas p-4">
-      <div className="w-full max-w-sm space-y-5">
-        <BrandMark />
+    <div className="relative flex min-h-svh items-center justify-center overflow-hidden p-4 md:p-6">
+      {/* 背景图是纯装饰，读屏与命中测试都不需要它 */}
+      <img
+        src={loginBgLight}
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 size-full object-cover dark:hidden"
+      />
+      <img
+        src={loginBgDark}
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 hidden size-full object-cover dark:block"
+      />
+      {/* 遮罩：保证卡片与文字在两套主题下都有足够对比度，图只作为氛围 */}
+      <div aria-hidden="true" className="absolute inset-0 bg-background/40 dark:bg-background/60" />
 
-        <Surface variant="solid" className="p-6">
-          <h1 className="text-xl font-semibold tracking-tight">登录</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            未接入后端，使用示例账号即可体验完整骨架。
+      <div className="relative grid w-full max-w-5xl items-center gap-10 lg:grid-cols-[1fr_400px]">
+        {/* 左栏只在宽屏出现：说清这个骨架能干什么，比一张空背景更有信息量 */}
+        <section className="hidden lg:block">
+          <BrandMark />
+          <p className="mt-6 text-2xl font-semibold tracking-tight">
+            先把骨架跑起来，
+            <br />
+            再往里长业务
           </p>
+          <p className="mt-3 max-w-md text-sm text-muted-foreground">
+            布局、主题、鉴权、表格都按生产口径搭好，接后端只改 api 一层。
+          </p>
+          <ul className="mt-6 space-y-2 text-sm text-muted-foreground">
+            <li>· 侧边 / 顶部两套导航，主题与布局在右侧抽屉里调</li>
+            <li>· 六档品牌色 + 明暗模式，全部走 CSS 变量，不写死色值</li>
+            <li>· 登录、路由守卫、401 处理已就绪，Mock 可整体替换</li>
+          </ul>
+          <p className="mt-8 text-xs text-muted-foreground">Apache-2.0 · 开源模板</p>
+        </section>
 
-          <form className="mt-5 space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>
-            <div>
-              <label htmlFor="account" className="text-sm font-medium">
-                账号
-              </label>
-              <Input
-                id="account"
-                autoComplete="username"
-                autoFocus
-                placeholder="请输入账号"
-                aria-invalid={Boolean(errors.account)}
-                aria-describedby={errors.account ? 'account-error' : undefined}
-                className="mt-2"
-                {...register('account')}
-              />
-              {errors.account && (
-                <p id="account-error" className="mt-1 text-xs text-destructive">
-                  {errors.account.message}
-                </p>
-              )}
-            </div>
+        <div className="mx-auto w-full max-w-sm lg:mx-0">
+          <BrandMark className="mb-4 lg:hidden" />
 
-            <div>
-              <label htmlFor="password" className="text-sm font-medium">
-                密码
-              </label>
-              <div className="relative mt-2">
-                <Input
-                  id="password"
-                  type={isPasswordVisible ? 'text' : 'password'}
-                  autoComplete="current-password"
-                  placeholder="请输入密码"
-                  aria-invalid={Boolean(errors.password)}
-                  aria-describedby={errors.password ? 'password-error' : undefined}
-                  className="pr-9"
-                  {...register('password')}
-                />
-                <button
-                  type="button"
-                  onClick={() => setIsPasswordVisible((visible) => !visible)}
-                  aria-label={isPasswordVisible ? '隐藏密码' : '显示密码'}
-                  className="absolute top-1/2 right-2 -translate-y-1/2 rounded-sm p-1 text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                >
-                  {isPasswordVisible ? (
-                    <EyeOff className="size-4" aria-hidden="true" />
-                  ) : (
-                    <Eye className="size-4" aria-hidden="true" />
-                  )}
-                </button>
-              </div>
-              {errors.password && (
-                <p id="password-error" className="mt-1 text-xs text-destructive">
-                  {errors.password.message}
-                </p>
-              )}
-            </div>
-
-            {submitError && (
-              <p
-                role="alert"
-                className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive"
-              >
-                {submitError}
-              </p>
-            )}
-
-            <Button
-              type="submit"
-              className="w-full"
-              disabled={isSubmitting}
-              aria-busy={isSubmitting}
-            >
-              {isSubmitting ? '登录中…' : '登录'}
-            </Button>
-          </form>
-
-          <Surface variant="inset" className="mt-5 p-3">
-            <p className="text-xs text-muted-foreground">
-              示例账号：
-              <span className="font-medium text-foreground">{DEMO_CREDENTIALS.account}</span>
-              {' / '}
-              <span className="font-medium text-foreground">{DEMO_CREDENTIALS.password}</span>
-              ，接入后端后删除此区块。
+          <Surface variant="solid" className="p-6 shadow-md">
+            <h1 className="text-xl font-semibold tracking-tight">登录</h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              未接入后端，使用示例账号即可体验完整骨架。
             </p>
+
+            <form className="mt-5 space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>
+              <div>
+                <label htmlFor="account" className="text-sm font-medium">
+                  账号
+                </label>
+                <Input
+                  id="account"
+                  autoComplete="username"
+                  autoFocus
+                  placeholder="请输入账号"
+                  aria-invalid={Boolean(errors.account)}
+                  aria-describedby={errors.account ? 'account-error' : undefined}
+                  className="mt-2"
+                  {...register('account')}
+                />
+                {errors.account && (
+                  <p id="account-error" className="mt-1 text-xs text-destructive">
+                    {errors.account.message}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label htmlFor="password" className="text-sm font-medium">
+                  密码
+                </label>
+                <div className="relative mt-2">
+                  <Input
+                    id="password"
+                    type={isPasswordVisible ? 'text' : 'password'}
+                    autoComplete="current-password"
+                    placeholder="请输入密码"
+                    aria-invalid={Boolean(errors.password)}
+                    aria-describedby={errors.password ? 'password-error' : undefined}
+                    className="pr-9"
+                    {...register('password')}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setIsPasswordVisible((visible) => !visible)}
+                    aria-label={isPasswordVisible ? '隐藏密码' : '显示密码'}
+                    className="absolute top-1/2 right-2 -translate-y-1/2 rounded-sm p-1 text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  >
+                    {isPasswordVisible ? (
+                      <EyeOff className="size-4" aria-hidden="true" />
+                    ) : (
+                      <Eye className="size-4" aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
+                {errors.password && (
+                  <p id="password-error" className="mt-1 text-xs text-destructive">
+                    {errors.password.message}
+                  </p>
+                )}
+              </div>
+
+              {submitError && (
+                <p
+                  role="alert"
+                  className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive"
+                >
+                  {submitError}
+                </p>
+              )}
+
+              <Button
+                type="submit"
+                className="w-full"
+                disabled={isSubmitting}
+                aria-busy={isSubmitting}
+              >
+                {isSubmitting ? '登录中…' : '登录'}
+              </Button>
+            </form>
+
+            <Surface variant="inset" className="mt-5 p-3">
+              <p className="text-xs text-muted-foreground">
+                示例账号：
+                <span className="font-medium text-foreground">{DEMO_CREDENTIALS.account}</span>
+                {' / '}
+                <span className="font-medium text-foreground">{DEMO_CREDENTIALS.password}</span>
+                ，接入后端后删除此区块。
+              </p>
+            </Surface>
           </Surface>
-        </Surface>
+        </div>
       </div>
     </div>
   )

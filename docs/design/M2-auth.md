@@ -78,7 +78,8 @@ Mock 账号：`admin / admin123`（登录页底部直接写明，避免拿到项
 - 校验：两个必填，错误文案挂在字段下方（`aria-describedby`），提交失败用一条 `role="alert"` 的提示条
 - 提交中：按钮 `disabled` + `aria-busy`，文案换「登录中…」，防重复提交
 - 示例账号放在 `Surface inset` 区块里，写明"示例环境，接后端后删除"
-- 视觉不引入新 token：品牌渐变只用 `btn-primary`，卡片走既有 `Surface`，不额外加 `backdrop-filter`
+- 视觉：整屏背景图（`src/assets/login/login-bg-{light,dark}.jpg`，按主题各一张，`dark:hidden` / `dark:block` 切换）+ 主题色遮罩（亮 `/40`、暗 `/60`）；宽屏左侧一栏说清骨架能力，窄屏只留卡片。不引入新 token，卡片走 `Surface solid` + `shadow-md`，不额外加 `backdrop-filter`（与规范 11.2 一致）
+- 背景图是装饰层：`aria-hidden` + `pointer-events-none`，读屏与命中测试都不受影响；接后端时可整块删除，不影响表单逻辑
 
 ## 7. 401 与登出
 
@@ -94,7 +95,7 @@ Mock 账号：`admin / admin123`（登录页底部直接写明，避免拿到项
 - `src/lib/storage.ts`
 - `src/hooks/use-auth-store.ts`
 - `src/app/require-auth.tsx`
-- `src/features/auth/pages/login.tsx`
+- `src/features/auth/pages/login.tsx`、`src/assets/login/login-bg-{light,dark}.jpg`
 
 修改：
 
