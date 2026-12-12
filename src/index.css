@@ -148,10 +148,6 @@
     0 18px 40px oklch(0.24 0.02 260 / 8%);
   --glass-sheen: oklch(1 0 0 / 18%);
   --bar-bg: oklch(1 0 0 / 92%);
-  --grid-line: oklch(0.2 0.02 260 / 4%);
-  --aurora-1: oklch(0.72 0.12 262 / 28%);
-  --aurora-2: oklch(0.78 0.1 200 / 18%);
-  --aurora-3: oklch(0.75 0.1 320 / 13%);
 }
 
 .dark {
@@ -162,10 +158,6 @@
   --glass-shadow: 0 1px 0 oklch(1 0 0 / 6%) inset, 0 10px 30px oklch(0 0 0 / 35%);
   --glass-sheen: oklch(1 0 0 / 6%);
   --bar-bg: oklch(0.16 0.008 260 / 96%);
-  --grid-line: oklch(1 0 0 / 5%);
-  --aurora-1: oklch(0.62 0.14 262 / 22%);
-  --aurora-2: oklch(0.58 0.12 200 / 16%);
-  --aurora-3: oklch(0.6 0.12 320 / 12%);
 }
 
 /* 壳层半透明面：底色 + 顶部上亮渐变，只有边框由使用方决定 */
@@ -199,24 +191,9 @@
   box-shadow: var(--glass-shadow);
 }
 
-/* 极淡网格：给玻璃边缘提供参照，不透明度压到 4%，只在大面积空白处可见 */
+/* 画布：纯色底，不加网格和光晕。层次交给卡片自身的边框与投影 */
 @utility bg-canvas {
   background-color: var(--background);
-  /* 背景固定在视口，滚动时不重绘，也避免玻璃面板采样到移动的底图 */
-  background-attachment: fixed;
-  background-image:
-    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px),
-    radial-gradient(46rem 46rem at 6% -12%, var(--aurora-1), transparent 72%),
-    radial-gradient(50rem 50rem at 96% 30%, var(--aurora-2), transparent 74%),
-    radial-gradient(40rem 40rem at 58% 112%, var(--aurora-3), transparent 76%);
-  background-size:
-    32px 32px,
-    32px 32px,
-    auto,
-    auto,
-    auto;
-  background-repeat: repeat, repeat, no-repeat, no-repeat, no-repeat;
 }
 
 /* 数字等宽，避免统计数值变化时宽度跳动 */

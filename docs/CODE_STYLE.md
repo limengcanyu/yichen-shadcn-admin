@@ -158,7 +158,7 @@ type: feat | fix | refactor | docs | test | chore | style | perf
 - 玻璃元素上的正文对比度 ≥ 4.5:1；达不到就把正文移到实底容器
 - 图标按钮必须有 `aria-label`，装饰图标 `aria-hidden="true"`
 - 焦点环不可省略，`focus-visible:ring-2 ring-ring ring-offset-2` 全局统一
-- 纯装饰层（背景光晕、网格）必须 `aria-hidden` + `pointer-events-none`
+- 纯装饰层（光晕、纹理等，若将来加入）必须 `aria-hidden` + `pointer-events-none`
 
 ### 11.6 新增组件的默认动作
 

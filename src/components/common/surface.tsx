@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils'
 type SurfaceVariant = 'glass' | 'solid' | 'inset'
 
 const variants: Record<SurfaceVariant, string> = {
-  // 概览、仪表盘：半透明玻璃，能看到背景光晕
+  // 概览、仪表盘：半透明玻璃面，靠细边与上亮渐变和纯色画布区分
   glass: 'glass rounded-card',
   // 表格、表单、详情：实底，保证长时间阅读的对比度
   solid: 'rounded-card border bg-card text-card-foreground shadow-sm',
