@@ -78,7 +78,7 @@ const milestones = [
   { label: 'M1.6 外观', done: true },
   { label: 'M1.7 导航布局', done: true },
   { label: 'M1.8 样板页', done: true },
-  { label: 'M2 鉴权', done: false },
+  { label: 'M2 鉴权', done: true },
   { label: 'M3 表格底座', done: false },
 ]
 
