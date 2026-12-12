@@ -48,11 +48,11 @@ export function TopNav() {
                   <>
                     <Icon className="size-4 shrink-0" aria-hidden="true" />
                     <span className="whitespace-nowrap">{item.title}</span>
-                    {/* 选中指示条：竖排是左侧竖条，横排改成底部横条，色 token 同源 */}
+                    {/* 选中指示条：竖排是左侧竖条，横排改成贴底的整条下划线 */}
                     {isActive && (
                       <span
                         aria-hidden="true"
-                        className="absolute bottom-0 left-1/2 h-1 w-6 -translate-x-1/2 rounded-t-full bg-[var(--nav-active-bar)]"
+                        className="absolute inset-x-0 bottom-0 h-0.5 bg-[var(--nav-active-bar)]"
                       />
                     )}
                   </>
