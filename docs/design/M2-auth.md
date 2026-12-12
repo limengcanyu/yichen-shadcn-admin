@@ -102,6 +102,7 @@ Mock 账号：`admin / admin123`（登录页底部直接写明，避免拿到项
 - `src/app/router.tsx`（`/login` 路由 + 壳层包守卫）
 - `src/components/layout/user-menu.tsx`（真实用户信息 + 登出）
 - `src/components/layout/brand-mark.tsx`（字标改用 `--accent-brand`，与按钮品牌色同源）
+- `src/lib/appearance.ts`、`index.html`（默认主题色由 `indigo` 改为 `teal`，内联防闪烁脚本同步，测试断言已跟改）
 - `README.md`、`docs/ROADMAP.md`、`docs/CODE_STYLE.md`（鉴权相关约定）
 
 ## 9. 测试

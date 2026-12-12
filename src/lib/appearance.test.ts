@@ -24,7 +24,7 @@ describe('appearance', () => {
     expect(document.documentElement.dataset.density).toBe('compact')
 
     applyAppearance(DEFAULT_ACCENT, DEFAULT_DENSITY)
-    expect(document.documentElement.dataset.accent).toBe('indigo')
+    expect(document.documentElement.dataset.accent).toBe('teal')
     expect(document.documentElement.dataset.density).toBe('comfortable')
   })
 
@@ -33,10 +33,10 @@ describe('appearance', () => {
   })
 
   it('存储里的非法值会收回默认值', () => {
-    // 曾经的 emerald 已下线，读到就要兜回靛蓝
+    // 曾经的 emerald 已下线，读到就要兜回默认色（青）
     expect(normalizeAccent('emerald')).toBe(DEFAULT_ACCENT)
     expect(normalizeAccent(undefined)).toBe(DEFAULT_ACCENT)
-    expect(normalizeAccent('teal')).toBe('teal')
+    expect(normalizeAccent('wine')).toBe('wine')
 
     expect(normalizeDensity('loose')).toBe(DEFAULT_DENSITY)
     expect(normalizeDensity('compact')).toBe('compact')

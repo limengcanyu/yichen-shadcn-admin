@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Eye, EyeOff } from 'lucide-react'
+import { Check, Eye, EyeOff } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router'
@@ -22,6 +22,13 @@ const loginSchema = z.object({
 })
 
 type LoginValues = z.infer<typeof loginSchema>
+
+/** 宽屏左栏的能力清单。写成常量而不是散在 JSX 里，改文案不用碰结构 */
+const HIGHLIGHTS = [
+  '侧边 / 顶部两套导航，主题与布局在右侧抽屉里调',
+  '六档品牌色 + 明暗模式，全部走 CSS 变量，不写死色值',
+  '登录、路由守卫、401 处理已就绪，Mock 可整体替换',
+] as const
 
 /** 从守卫塞进来的 state 里取回跳地址，非法值一律回工作台 */
 function resolveRedirect(state: unknown): string {
@@ -112,10 +119,16 @@ export function LoginPage() {
           <p className="mt-3 max-w-md text-sm text-muted-foreground">
             布局、主题、鉴权、表格都按生产口径搭好，接后端只改 api 一层。
           </p>
-          <ul className="mt-6 space-y-2 text-sm text-muted-foreground">
-            <li>· 侧边 / 顶部两套导航，主题与布局在右侧抽屉里调</li>
-            <li>· 六档品牌色 + 明暗模式，全部走 CSS 变量，不写死色值</li>
-            <li>· 登录、路由守卫、401 处理已就绪，Mock 可整体替换</li>
+          <ul className="mt-6 space-y-3 text-sm">
+            {HIGHLIGHTS.map((item) => (
+              <li key={item} className="flex items-start gap-2">
+                <Check
+                  className="mt-0.5 size-4 shrink-0 text-[var(--accent-brand)]"
+                  aria-hidden="true"
+                />
+                <span>{item}</span>
+              </li>
+            ))}
           </ul>
           <p className="mt-8 text-xs text-muted-foreground">Apache-2.0 · 开源模板</p>
         </section>

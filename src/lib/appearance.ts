@@ -8,7 +8,7 @@
 export type AccentName = 'indigo' | 'teal' | 'violet' | 'amber' | 'rose' | 'wine'
 export type Density = 'comfortable' | 'compact'
 
-export const DEFAULT_ACCENT: AccentName = 'indigo'
+export const DEFAULT_ACCENT: AccentName = 'teal'
 export const DEFAULT_DENSITY: Density = 'comfortable'
 
 /**
