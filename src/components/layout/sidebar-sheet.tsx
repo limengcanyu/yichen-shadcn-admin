@@ -1,6 +1,10 @@
+import { X } from 'lucide-react'
+
 import { SidebarNav } from '@/components/layout/sidebar-nav'
+import { Button } from '@/components/ui/button'
 import {
   Sheet,
+  SheetClose,
   SheetContent,
   SheetDescription,
   SheetHeader,
@@ -20,11 +24,22 @@ interface SidebarSheetProps {
 export function SidebarSheet({ open, onOpenChange }: SidebarSheetProps) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="left" className="w-72 gap-0 p-0">
-        <SheetHeader className="border-b px-4 py-3">
+      <SheetContent side="left" showCloseButton={false} className="w-72 gap-0 p-0">
+        <SheetHeader className="border-b px-4 py-3 pr-12">
           <SheetTitle className="text-base">yichen admin</SheetTitle>
           <SheetDescription className="text-xs">shadcn/ui 管理后台骨架</SheetDescription>
         </SheetHeader>
+
+        <SheetClose asChild>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className="absolute top-3 right-3"
+            aria-label="关闭导航菜单"
+          >
+            <X className="size-4" aria-hidden="true" />
+          </Button>
+        </SheetClose>
         <SidebarNav onNavigate={() => onOpenChange(false)} />
       </SheetContent>
     </Sheet>

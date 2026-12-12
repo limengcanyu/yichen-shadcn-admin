@@ -1,5 +1,6 @@
 import { PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 
+import { BrandMark } from '@/components/layout/brand-mark'
 import { SidebarNav } from '@/components/layout/sidebar-nav'
 import { Button } from '@/components/ui/button'
 import { useUiStore } from '@/hooks/use-ui-store'
@@ -29,18 +30,7 @@ export function Sidebar() {
           collapsed && 'justify-center px-0',
         )}
       >
-        <span
-          aria-hidden="true"
-          className="grid size-8 shrink-0 place-items-center rounded-md bg-primary text-sm font-semibold text-primary-foreground"
-        >
-          易
-        </span>
-        {!collapsed && (
-          <div className="min-w-0 leading-tight">
-            <p className="truncate text-sm font-semibold">yichen admin</p>
-            <p className="truncate text-xs text-muted-foreground">shadcn/ui 骨架</p>
-          </div>
-        )}
+        <BrandMark compact={collapsed} />
       </div>
 
       <SidebarNav collapsed={collapsed} />

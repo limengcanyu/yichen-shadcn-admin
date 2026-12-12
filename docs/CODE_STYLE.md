@@ -181,3 +181,12 @@ type: feat | fix | refactor | docs | test | chore | style | perf
 - 品牌色不提供绿色：绿色固定表示「成功」。新增色也必须和 `success`(155) / `warning`(75) / `info`(240) / `destructive`(27) 的色相拉开，宁可少一个色也不要语义打架。语义状态一律用 `success` / `warning` / `info` / `destructive`，不要用 `text-emerald-600`、`bg-red-500` 这类色阶硬编码表达状态
 - 语义色与品牌色互不替代：品牌色用于「可操作、被选中」，语义色用于「结果状态」，一个按钮的成功提示不要用品牌色
 - 存储里读到的外观值必须过 `normalizeAccent` / `normalizeDensity`，色板下线或存储被改坏时兜回默认值，不允许把非法值直接挂到 `<html>`
+
+### 11.9 壳层形态与设置面板
+
+- 壳层形态只有 `sidebar` / `top` 两档，判定点只允许在 `AppShell` 与 `Header` 读 `useUiStore().navLayout`，不要在页面里判断形态
+- 切换形态必须条件渲染，禁止用 `hidden` / `display:none` 让另一套导航留在 DOM（会污染 Tab 顺序与读屏）
+- 侧边与顶部两套导航共用 `nav-config.ts` 与 `--nav-active-*`，新增菜单只改配置，不改两个组件
+- 浮层类设置面板（主题、布局、偏好）一律用右侧 `Sheet` 抽屉，不用 `Popover`：选项会持续增加，浮层撑不下
+- 抽屉里的枚举档位用分段控件（`role="radiogroup"` + `role="radio"`），色板用色点 + 中文名，不写颜色代码给用户看
+- 抽屉关闭按钮必须是中文可读名（自建），不要直接用 `components/ui/sheet.tsx` 里自带的 "Close"

@@ -4,6 +4,7 @@ import { Surface } from '@/components/common/surface'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useAppearanceStore } from '@/hooks/use-appearance-store'
+import { useUiStore } from '@/hooks/use-ui-store'
 import { ACCENT_OPTIONS } from '@/lib/appearance'
 
 const typeScale = [
@@ -57,6 +58,7 @@ const spacings = [
  */
 export function StyleguidePage() {
   const accent = useAppearanceStore((state) => state.accent)
+  const navLayout = useUiStore((state) => state.navLayout)
 
   return (
     <div>
@@ -193,6 +195,22 @@ export function StyleguidePage() {
               </li>
             ))}
           </ul>
+        </SectionCard>
+
+        <SectionCard
+          title="壳层形态"
+          description="同一份菜单数据，竖向或横向渲染；形态在右上角设置抽屉里切换"
+        >
+          <div className="space-y-3 text-xs text-muted-foreground">
+            <p>
+              当前形态：<code className="text-foreground">{navLayout}</code>
+            </p>
+            <ul className="space-y-1.5">
+              <li>· 侧边：竖向导航，选中态是淡底 + 品牌色文字 + 左侧竖条</li>
+              <li>· 顶部：横向导航在顶栏，选中态是淡底 + 底部横条，面包屑下移到内容区顶部</li>
+              <li>· 两种形态共用 nav-config 与 --nav-active-*，换主题色同步生效</li>
+            </ul>
+          </div>
         </SectionCard>
       </div>
     </div>
