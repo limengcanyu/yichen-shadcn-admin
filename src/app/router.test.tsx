@@ -1,19 +1,35 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
+import type { AuthUser } from '@/api/types'
 import { routes } from '@/app/router'
+import { useAuthStore } from '@/hooks/use-auth-store'
 import { useUiStore } from '@/hooks/use-ui-store'
+
+const TEST_USER: AuthUser = {
+  id: 'u_test',
+  name: '测试管理员',
+  email: 'test@yichen.local',
+  role: '超级管理员',
+}
 
 /** 用内存路由渲染指定地址，避免测试依赖真实的 history */
 function renderAt(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] })
   render(<RouterProvider router={router} />)
+  return router
 }
+
+beforeEach(() => {
+  // 业务页都在守卫后面，默认给一个已登录会话；守卫用例自己清空
+  useAuthStore.setState({ token: 'yc_test', user: TEST_USER })
+})
 
 afterEach(() => {
   cleanup()
   useUiStore.setState({ navLayout: 'sidebar', sidebarCollapsed: false })
+  useAuthStore.setState({ token: null, user: null })
 })
 
 describe('路由与面包屑', () => {
@@ -50,5 +66,24 @@ describe('壳层形态', () => {
     expect(screen.getByRole('navigation', { name: '主导航' })).toBeInTheDocument()
     // 面包屑只剩内容区那一条，仍然能找到
     expect(screen.getAllByRole('navigation', { name: '面包屑' })).toHaveLength(1)
+  })
+})
+
+describe('登录守卫', () => {
+  it('未登录直访业务页会被带到登录页', async () => {
+    useAuthStore.setState({ token: null, user: null })
+    const router = renderAt('/system/users')
+
+    expect(await screen.findByRole('heading', { name: '登录' })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/login')
+    // 回跳地址要带过去，登录后才回得到原页面
+    expect(router.state.location.state).toEqual({ from: '/system/users' })
+  })
+
+  it('已登录访问 /login 会被送回工作台', async () => {
+    const router = renderAt('/login')
+
+    expect(await screen.findByRole('heading', { name: '工作台' })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/')
   })
 })

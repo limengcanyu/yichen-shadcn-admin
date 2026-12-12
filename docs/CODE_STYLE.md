@@ -190,3 +190,12 @@ type: feat | fix | refactor | docs | test | chore | style | perf
 - 浮层类设置面板（主题、布局、偏好）一律用右侧 `Sheet` 抽屉，不用 `Popover`：选项会持续增加，浮层撑不下
 - 抽屉里的枚举档位用分段控件（`role="radiogroup"` + `role="radio"`），色板用色点 + 中文名，不写颜色代码给用户看
 - 抽屉关闭按钮必须是中文可读名（自建），不要直接用 `components/ui/sheet.tsx` 里自带的 "Close"
+
+## 12. 鉴权会话
+
+- 登录态唯一来源是 `useAuthStore().token`，组件里不另存 `isLoggedIn`，也不从 localStorage 现读
+- 需要登录的页面挂在 `AppShell` 的 children 下即可，**不要**在页面内再套 `RequireAuth`（守卫只在路由层出现一次）
+- 401 只在 `api/` 层处理：走 `rethrowWithSessionCleanup` 清会话，由守卫送回登录页；页面不要自己写「跳登录」
+- 登出顺序固定：先请求 `logout()`（失败也继续）→ `signOut()` → `navigate('/login', { replace: true })`
+- 登录成功后的跳转地址只算一次（`resolveRedirect`），`signIn` 后的重渲染会抢走跳转，两处必须用同一个值
+- token 只经 `lib/storage.ts` 的 `safeStorage` 落盘，不存密码、不存「记住我」开关

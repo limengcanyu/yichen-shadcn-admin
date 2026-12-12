@@ -6,7 +6,7 @@
 
 ## 状态
 
-**M1.8 样板页就绪**（工作台 + 用户列表样板，壳层补 skip link 与暗色滚动条）（规划见 [docs/ROADMAP.md](docs/ROADMAP.md)，写法约定见 [docs/CODE_STYLE.md](docs/CODE_STYLE.md)）
+**M2 鉴权就绪**（登录页 + 会话持久化 + 路由守卫 + 401 + 登出）（规划见 [docs/ROADMAP.md](docs/ROADMAP.md)，写法约定见 [docs/CODE_STYLE.md](docs/CODE_STYLE.md)）
 
 | 阶段            | 状态   |
 | --------------- | ------ |
@@ -16,6 +16,7 @@
 | M1.6 外观       | ✅     |
 | M1.7 导航布局   | ✅     |
 | M1.8 样板页     | ✅     |
+| M2 鉴权         | ✅     |
 | M2 鉴权         | 待开始 |
 | M3 表格底座     | 待开始 |
 | M4 用户管理     | 待开始 |
