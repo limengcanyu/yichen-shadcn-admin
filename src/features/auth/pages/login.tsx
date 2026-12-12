@@ -30,6 +30,14 @@ const HIGHLIGHTS = [
   '登录、路由守卫、401 处理已就绪，Mock 可整体替换',
 ] as const
 
+/**
+ * 登录页背景风格，两种都留着，改这一行即可切换：
+ * - `gradient`：纯渐变 + 细噪点（CSS 生成，跟随品牌色，零图片请求）
+ * - `photo`：摄影感氛围图（`src/assets/login/*.jpg`，暗/亮各一张）
+ * 两种都在 `docs/design/M2-auth.md` §6 登记过，别只删一种的代码。
+ */
+const LOGIN_BACKGROUND: 'gradient' | 'photo' = 'gradient'
+
 /** 从守卫塞进来的 state 里取回跳地址，非法值一律回工作台 */
 function resolveRedirect(state: unknown): string {
   if (typeof state === 'object' && state !== null && 'from' in state) {
@@ -91,21 +99,30 @@ export function LoginPage() {
 
   return (
     <div className="relative flex min-h-svh items-center justify-center overflow-hidden p-4 md:p-6">
-      {/* 背景图是纯装饰，读屏与命中测试都不需要它 */}
-      <img
-        src={loginBgLight}
-        alt=""
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 size-full object-cover dark:hidden"
-      />
-      <img
-        src={loginBgDark}
-        alt=""
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 hidden size-full object-cover dark:block"
-      />
-      {/* 遮罩：保证卡片与文字在两套主题下都有足够对比度，图只作为氛围 */}
-      <div aria-hidden="true" className="absolute inset-0 bg-background/40 dark:bg-background/60" />
+      {/* 背景层：纯 CSS 渐变 + 噪点，或摄影图（见 LOGIN_BACKGROUND），都是纯装饰 */}
+      {LOGIN_BACKGROUND === 'gradient' ? (
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 auth-canvas" />
+      ) : (
+        <>
+          <img
+            src={loginBgLight}
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 size-full object-cover dark:hidden"
+          />
+          <img
+            src={loginBgDark}
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 hidden size-full object-cover dark:block"
+          />
+          {/* 只有图片版需要遮罩：图是别人画的，色调不受控，得压一层保证对比度 */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-background/40 dark:bg-background/60"
+          />
+        </>
+      )}
 
       <div className="relative grid w-full max-w-5xl items-center gap-10 lg:grid-cols-[1fr_400px]">
         {/* 左栏只在宽屏出现：说清这个骨架能干什么，比一张空背景更有信息量 */}

@@ -340,6 +340,71 @@ html.dark ::-webkit-scrollbar-thumb {
   background-color: var(--background);
 }
 
+/* 登录页氛围背景：纯渐变 + 细噪点。
+ * 不依赖图片资源，光晕色全部由 --brand-* 派生，换主题色跟着变。
+ * 噪点来自内联 SVG 的 feTurbulence（灰度、低透明度），只做质感，不抢内容。
+ * 图片版备选见 features/auth/pages/login.tsx 的 LOGIN_BACKGROUND。 */
+@utility auth-canvas {
+  background-color: var(--background);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.16'/%3E%3C/svg%3E"),
+    radial-gradient(
+      70% 55% at 78% 14%,
+      oklch(0.62 var(--brand-chroma) var(--brand-hue) / 22%),
+      transparent 70%
+    ),
+    radial-gradient(
+      60% 50% at 8% 92%,
+      oklch(0.6 var(--brand-chroma) var(--brand-hue) / 16%),
+      transparent 72%
+    ),
+    linear-gradient(
+      160deg,
+      oklch(0.98 0.012 var(--brand-hue)),
+      oklch(0.99 0.004 var(--brand-hue)) 45%,
+      oklch(0.95 0.02 var(--brand-hue))
+    );
+  background-size:
+    160px 160px,
+    cover,
+    cover,
+    cover;
+}
+
+/* 暗色单独一套：底色压到近黑，光晕更明显，噪点更淡（避免灰雾） */
+.dark .auth-canvas {
+  /* 主光晕放左侧：宽屏时右侧是登录卡片，卡片落在更暗的区域才有浮起来的层次 */
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.14'/%3E%3C/svg%3E"),
+    radial-gradient(
+      65% 50% at 20% 16%,
+      oklch(0.6 var(--brand-chroma) var(--brand-hue) / 30%),
+      transparent 70%
+    ),
+    radial-gradient(
+      50% 40% at 96% 86%,
+      oklch(0.5 var(--brand-chroma) var(--brand-hue) / 20%),
+      transparent 72%
+    ),
+    radial-gradient(
+      60% 45% at 86% 6%,
+      oklch(0.45 calc(var(--brand-chroma) * 0.7) var(--brand-hue) / 14%),
+      transparent 74%
+    ),
+    linear-gradient(
+      160deg,
+      oklch(0.23 calc(var(--brand-chroma) * 0.45) var(--brand-hue)),
+      oklch(0.13 0.015 var(--brand-hue)) 58%,
+      oklch(0.09 0.008 var(--brand-hue))
+    );
+  background-size:
+    160px 160px,
+    cover,
+    cover,
+    cover,
+    cover;
+}
+
 /* 主按钮质感：竖向渐变 + 1px 内高光 + 品牌色投影。
  * 不用 backdrop-filter，也不改按钮尺寸，只调视觉层。 */
 @utility btn-primary {

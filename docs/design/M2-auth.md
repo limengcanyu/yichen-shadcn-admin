@@ -78,7 +78,11 @@ Mock 账号：`admin / admin123`（登录页底部直接写明，避免拿到项
 - 校验：两个必填，错误文案挂在字段下方（`aria-describedby`），提交失败用一条 `role="alert"` 的提示条
 - 提交中：按钮 `disabled` + `aria-busy`，文案换「登录中…」，防重复提交
 - 示例账号放在 `Surface inset` 区块里，写明"示例环境，接后端后删除"
-- 视觉：整屏背景图（`src/assets/login/login-bg-{light,dark}.jpg`，按主题各一张，`dark:hidden` / `dark:block` 切换）+ 主题色遮罩（亮 `/40`、暗 `/60`）；宽屏左侧一栏说清骨架能力，窄屏只留卡片。不引入新 token，卡片走 `Surface solid` + `shadow-md`，不额外加 `backdrop-filter`（与规范 11.2 一致）
+- 视觉：背景有两种风格，靠 `login.tsx` 的 `LOGIN_BACKGROUND` 一行切换
+  - `gradient`（当前）：`auth-canvas` 工具类生成「纯渐变 + 细噪点」，光晕由 `--brand-*` 派生，换主题色自动跟随，零图片请求
+  - `photo`：整屏氛围图（`src/assets/login/login-bg-{light,dark}.jpg`，`dark:hidden` / `dark:block` 切换）+ 主题色遮罩（亮 `/40`、暗 `/60`）
+  - 两种都保留：图片版审美更"有故事"，渐变版更克制且不依赖资源，可按需切
+- 宽屏左侧一栏说清骨架能力，窄屏只留卡片；卡片走 `Surface solid` + `shadow-md`，不额外加 `backdrop-filter`（与规范 11.2 一致）
 - 背景图是装饰层：`aria-hidden` + `pointer-events-none`，读屏与命中测试都不受影响；接后端时可整块删除，不影响表单逻辑
 
 ## 7. 401 与登出
