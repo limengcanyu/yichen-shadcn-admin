@@ -49,7 +49,7 @@ React 19 · Vite 8 · TypeScript 7（strict）· Tailwind CSS 4 · shadcn/ui（r
 src/
 ├── app/            # 路由表、错误边界、路由元信息类型
 ├── components/
-│   ├── ui/         # shadcn 生成物，不手改
+│   ├── ui/         # shadcn 生成物，默认不手改（button 视觉变体例外）
 │   ├── layout/     # 布局壳：侧边栏、抽屉、顶栏、面包屑、主题切换
 │   └── common/     # 页头、空状态、错误页等通用件
 ├── features/       # 按领域划分的页面

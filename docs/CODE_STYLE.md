@@ -9,7 +9,7 @@
 ```
 
 - 页面组件不直接写 `fetch`、不拼 URL、不做数据转换
-- `components/ui/*` 是 shadcn 生成物，**不手改**；需要变体就包一层
+- `components/ui/*` 是 shadcn 生成物，**默认不手改**；需要新变体就包一层。唯一例外是 `button.tsx` 变体里的视觉类（`default` / `secondary` 指向 `btn-primary` / `btn-secondary`），改这类只动 `className`、不动 props 与行为，并在设计文档登记
 - 跨 feature 复用的东西才上移到 `components/common` 或 `hooks/`
 - `lib/` 只放纯函数，不依赖 React
 
@@ -156,6 +156,7 @@ type: feat | fix | refactor | docs | test | chore | style | perf
 ### 11.5 状态表达
 
 - 导航选中 = 品牌色淡底 + 品牌色文字 + 左侧 4×16 指示条，三者同源（`--nav-active-*`），只改其中一项算没改
+- 按钮只允许两种观感：主操作走 `btn-primary`（品牌渐变 + 内高光 + 同色投影），其余走 `btn-secondary` / `outline` / `ghost`，不自己拼渐变
 - 不可用态用 `opacity` 或 `text-muted-foreground`，不要靠改字号表达
 - 危险操作用 `destructive`，不自己调红色
 

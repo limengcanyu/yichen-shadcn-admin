@@ -152,6 +152,19 @@
   --nav-active-bg: oklch(0.55 0.18 262 / 12%);
   --nav-active-fg: oklch(0.42 0.17 262);
   --nav-active-bar: oklch(0.55 0.18 262);
+  /* 主按钮：品牌色竖向渐变 + 顶部内高光 + 品牌色投影，比纯色更有厚度 */
+  --btn1-from: oklch(0.63 0.18 264);
+  --btn1-to: oklch(0.53 0.18 262);
+  --btn1-edge: oklch(0.49 0.17 262);
+  --btn1-hi: oklch(1 0 0 / 26%);
+  --btn1-glow: oklch(0.55 0.18 262 / 28%);
+  /* 次要按钮：极浅的中性渐变，像一块抛过的小面板 */
+  --btn2-from: oklch(0.985 0.002 264);
+  --btn2-to: oklch(0.952 0.005 264);
+  --btn2-edge: oklch(0.45 0.02 262 / 16%);
+  --btn2-hi: oklch(1 0 0 / 85%);
+  --btn2-shadow: oklch(0.24 0.02 260 / 8%);
+  --btn2-hover: 0.97;
 }
 
 .dark {
@@ -165,6 +178,18 @@
   --nav-active-bg: oklch(0.68 0.15 262 / 20%);
   --nav-active-fg: oklch(0.9 0.05 262);
   --nav-active-bar: oklch(0.72 0.15 262);
+  /* 暗色按钮：提亮渐变、压暗投影，否则彩色按钮在深底上会「陷进去」 */
+  --btn1-from: oklch(0.68 0.17 265);
+  --btn1-to: oklch(0.57 0.17 262);
+  --btn1-edge: oklch(0.74 0.14 264 / 45%);
+  --btn1-hi: oklch(1 0 0 / 18%);
+  --btn1-glow: oklch(0.6 0.18 262 / 34%);
+  --btn2-from: oklch(1 0 0 / 9%);
+  --btn2-to: oklch(1 0 0 / 3%);
+  --btn2-edge: oklch(1 0 0 / 12%);
+  --btn2-hi: oklch(1 0 0 / 8%);
+  --btn2-shadow: oklch(0 0 0 / 35%);
+  --btn2-hover: 1.12;
 }
 
 /* 壳层半透明面：底色 + 顶部上亮渐变，只有边框由使用方决定 */
@@ -201,6 +226,40 @@
 /* 画布：纯色底，不加网格和光晕。层次交给卡片自身的边框与投影 */
 @utility bg-canvas {
   background-color: var(--background);
+}
+
+/* 主按钮质感：竖向渐变 + 1px 内高光 + 品牌色投影。
+ * 不用 backdrop-filter，也不改按钮尺寸，只调视觉层。 */
+@utility btn-primary {
+  background-image: linear-gradient(180deg, var(--btn1-from), var(--btn1-to));
+  color: oklch(0.99 0 0);
+  border-color: var(--btn1-edge);
+  box-shadow:
+    0 1px 0 var(--btn1-hi) inset,
+    0 1px 2px oklch(0 0 0 / 12%),
+    0 8px 18px -8px var(--btn1-glow);
+
+  &:hover {
+    filter: brightness(1.06);
+  }
+
+  &:active {
+    filter: brightness(0.95);
+  }
+}
+
+/* 次要按钮质感：极浅渐变 + 发丝边 + 极小投影 */
+@utility btn-secondary {
+  background-image: linear-gradient(180deg, var(--btn2-from), var(--btn2-to));
+  color: var(--foreground);
+  border-color: var(--btn2-edge);
+  box-shadow:
+    0 1px 0 var(--btn2-hi) inset,
+    0 1px 2px var(--btn2-shadow);
+
+  &:hover {
+    filter: brightness(var(--btn2-hover));
+  }
 }
 
 /* 数字等宽，避免统计数值变化时宽度跳动 */
