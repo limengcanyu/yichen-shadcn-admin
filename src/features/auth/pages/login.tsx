@@ -210,7 +210,7 @@ export function LoginPage() {
 
               <Button
                 type="submit"
-                className="w-full"
+                className="h-10 w-full"
                 disabled={isSubmitting}
                 aria-busy={isSubmitting}
               >
