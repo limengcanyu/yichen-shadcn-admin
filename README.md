@@ -1,0 +1,71 @@
+# yichen-shadcn-admin
+
+易宸 · 基于 **shadcn/ui** 的开源通用管理后台骨架。
+
+一套开箱即用的后台起点：布局、登录鉴权、RBAC 权限、数据表格底座、明暗主题，全部按「能删、能换、能扩」的方式组织，不绑定任何后端。
+
+## 状态
+
+**M0 骨架就绪**（规划见 [docs/ROADMAP.md](docs/ROADMAP.md)）
+
+| 阶段            | 状态   |
+| --------------- | ------ |
+| M0 骨架         | ✅     |
+| M1 布局壳       | 待开始 |
+| M2 鉴权         | 待开始 |
+| M3 表格底座     | 待开始 |
+| M4 用户管理     | 待开始 |
+| M5 角色与菜单   | 待开始 |
+| M6 仪表盘与体验 | 待开始 |
+| M7 开源化       | 待开始 |
+
+## 快速开始
+
+```bash
+pnpm install
+pnpm dev
+```
+
+## 常用命令
+
+| 命令             | 说明                     |
+| ---------------- | ------------------------ |
+| `pnpm dev`       | 本地开发                 |
+| `pnpm build`     | 类型检查 + 生产构建      |
+| `pnpm preview`   | 预览构建产物             |
+| `pnpm lint`      | oxlint，warning 视为错误 |
+| `pnpm typecheck` | `tsc -b`                 |
+| `pnpm test`      | Vitest 单测              |
+| `pnpm format`    | Prettier 格式化          |
+
+## 技术栈
+
+React 19 · Vite 8 · TypeScript 7（strict）· Tailwind CSS 4 · shadcn/ui（radix-nova）· Vitest · oxlint · Prettier
+
+## 目录结构
+
+```
+src/
+├── app/            # providers、router（M1 起）
+├── components/
+│   ├── ui/         # shadcn 生成物，不手改
+│   ├── layout/     # 布局壳（M1）
+│   └── common/     # 表格、表单等通用件（M3）
+├── features/       # 按领域划分的页面（M2 起）
+├── api/            # 数据访问层，页面不直接写请求
+├── lib/            # 工具函数
+├── hooks/          # 跨域 hooks
+└── test/           # 测试初始化
+```
+
+## 构建体积
+
+基线记录于 M0，M6 会以它为准做包体预算（首屏 gzip ≤ 300KB）。
+
+| 版本 | JS (gzip) | CSS (gzip) | dist 总大小 |
+| ---- | --------- | ---------- | ----------- |
+| M0   | 82.9 kB   | 6.0 kB     | 384 KB      |
+
+## 许可
+
+[Apache-2.0](LICENSE)

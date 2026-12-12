@@ -1,0 +1,153 @@
+# yichen-shadcn-admin · 总体规划
+
+> 一句话定位：**一套开箱即用的 shadcn/ui 通用管理后台骨架**——自带布局、登录鉴权、RBAC 权限、数据表格底座和明暗主题，不绑定任何后端，拿到就能改造成自己的项目。
+
+- 形态：Vite + React SPA（静态部署，Nginx / 对象存储 / GitHub Pages 均可）
+- 数据：内置内存 Mock（带延迟与失败开关），`src/api` 预留真实后端接入点
+- 节奏：**一次只做一个组件**，每个组件走「设计文档 → 开发 → 测试 → 验收」四步，验收不通过不进下一个
+
+---
+
+## 1. 边界
+
+做：
+
+- 布局壳：可折叠侧边栏、Header、面包屑、标签页（可选）、命令面板、403/404/500
+- 鉴权：登录页、token 存储、路由守卫、401 处理、登出
+- 权限：菜单级 + 按钮级（权限码），角色→菜单授权树
+- 系统管理三件套：用户、角色、菜单（用来说明骨架怎么用，也是通用后台的标配）
+- 数据底座：`DataTable`（搜索、分页、排序、列显隐、三态、批量操作）+ 表单（react-hook-form + zod）
+- 主题：明暗模式 + 色板切换，全部走 CSS 变量
+- 工程化与开源化：lint/类型/单测/CI、README 截图、CONTRIBUTING、CHANGELOG、demo 站点
+
+不做：
+
+- 不做 SSR / SEO（后台无此需求，这也是选 SPA 的原因）
+- 不写后端、不接具体业务系统；只提供 `api` 接入说明
+- 不做商品/订单这类业务域（骨架不背业务包袱，使用者自己加）
+- 不手改 `components/ui/*`（shadcn 生成物），定制走 wrapper 或 CSS 变量
+
+## 2. 技术选型
+
+| 层次       | 选型                                                                           | 说明                                                       |
+| ---------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------- |
+| 构建       | Vite 7 + React 19 + TypeScript 5.9（strict）                                   | 启动与 HMR 快，静态产物直接托管                            |
+| 样式       | Tailwind CSS 4（`@tailwindcss/vite`）+ shadcn/ui（new-york）                   | CSS 变量驱动主题，暗色模式零成本                           |
+| 路由       | React Router 7（library 模式）                                                 | 路由表即权限表，按路由懒加载                               |
+| 服务端状态 | TanStack Query 5                                                               | 缓存、失效、重试统一收口，换真实后端也不用改页面           |
+| 客户端状态 | Zustand（+ persist）                                                           | 只放会话、主题、侧边栏折叠等轻状态                         |
+| 表单       | react-hook-form + zod                                                          | schema 同时产出类型与校验                                  |
+| 表格       | TanStack Table 8（封装为 `DataTable`）                                         | 列定义声明式，服务端分页为主                               |
+| 图表       | Recharts（shadcn Chart）                                                       | 只为仪表盘服务，不引重库                                   |
+| 图标       | lucide-react                                                                   | shadcn 默认体系                                            |
+| Mock       | 内存数据源 + 模拟延迟/失败                                                     | 不引 MSW，少一个 service worker 依赖，也方便使用者整体删除 |
+| 单测       | Vitest 3 + Testing Library                                                     | 覆盖 lib / api / permission / 关键组件                     |
+| 质量       | ESLint 9（flat）+ Prettier + `tsc --noEmit` + husky + lint-staged + commitlint | 提交即拦截                                                 |
+| CI         | GitHub Actions                                                                 | lint → typecheck → test → build 四道门                     |
+
+版本以 `pnpm create vite` / `shadcn@latest init` 实际拉到的为准，**lockfile 入库并锁定 major**。
+
+## 3. 分层约定
+
+```
+页面 (features/*/pages)
+   ↓ 只用 hooks 与 api 函数
+features/*/hooks        ← TanStack Query 封装，query key 集中在 lib/query-keys.ts
+   ↓
+api/*.ts                ← 每个领域一个文件，导出 list/create/update/remove
+   ↓
+api/mock/db.ts          ← 内存数据 + 延迟模拟（唯一的"后端"）
+```
+
+铁律：**页面里不写 fetch/axios，不写 URL 字符串**。真实后端接入时，只改 `api/*.ts` 的内部实现，页面与 hooks 不动。
+
+## 4. 目录结构
+
+```
+yichen-shadcn-admin/
+├── docs/
+│   ├── ROADMAP.md              # 本文件
+│   └── design/                 # 每个组件的设计文档，一份一档
+├── src/
+│   ├── main.tsx                # 挂载 + providers
+│   ├── app/
+│   │   ├── providers.tsx       # QueryClient / Theme / Toaster / ErrorBoundary
+│   │   ├── router.tsx          # 路由表（lazy + guard + 权限）
+│   │   └── error-boundary.tsx
+│   ├── components/
+│   │   ├── ui/                 # shadcn 生成物，不手改
+│   │   ├── layout/             # app-shell / sidebar / header / breadcrumbs / command-menu
+│   │   └── common/             # page-header / data-table / search-form / empty-state / confirm-dialog / status-badge
+│   ├── features/
+│   │   ├── auth/               # login 页、session store、use-permission、require-auth
+│   │   ├── dashboard/
+│   │   └── system/             # users / roles / menus
+│   ├── api/
+│   │   ├── http.ts             # axios 实例与拦截器（真实后端时启用）
+│   │   ├── mock/db.ts          # 种子数据 + 分页/搜索工具 + 延迟
+│   │   ├── auth.ts / user.ts / role.ts / menu.ts / dashboard.ts
+│   │   └── types.ts            # DTO、PageQuery、PageResult、ApiError
+│   ├── lib/                    # utils / format / storage / permission / query-keys
+│   ├── hooks/                  # use-table-query / use-debounce / use-theme
+│   ├── styles/
+│   └── routes/                 # 路由分组与懒加载清单
+├── tests/
+├── .env.example                # VITE_API_MODE=mock|http, VITE_API_BASE_URL
+├── components.json             # shadcn 配置
+└── README.md / CONTRIBUTING.md / CHANGELOG.md / LICENSE
+```
+
+约定：一个 feature 内部固定 `pages/ hooks/ components/ schema.ts`，跨 feature 复用才上移到 `components/common` 或 `hooks/`。
+
+## 5. 权限模型
+
+- 登录返回 `{ token, user, permissions: string[] }`，权限码形如 `system:user:create`
+- 三层控制：
+  - 路由级：`require-auth` + 路由 `handle.permission`，无权限跳 403
+  - 菜单级：侧边栏按权限过滤；菜单数据本身也是一份可编辑的 Mock 树
+  - 按钮级：`<Can permission="system:user:create">`
+- 文档明确写出：**前端权限只做展示控制，真正的鉴权必须在后端**，避免开源使用者误解
+- 角色授权用菜单树 + Checkbox 半选态，保存提交 `menuIds`
+
+## 6. 里程碑
+
+每个里程碑内也是「设计文档 → 开发 → 测试 → 验收」四步，一个组件一轮。
+
+| 阶段            | 内容                                                                                            | 主要产出文件                                                                                                          | 验收标准                                                         |
+| --------------- | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| M0 骨架         | 脚手架、Tailwind 4、shadcn 初始化、`@` 别名、ESLint/Prettier/husky、CI                          | `package.json`、`vite.config.ts`、`tsconfig*.json`、`components.json`、`eslint.config.js`、`.github/workflows/ci.yml` | `pnpm dev` 起得来；lint/typecheck/build 全绿；空壳页可访问       |
+| M1 布局壳       | AppShell、可折叠侧边栏、Header（面包屑/主题/用户菜单）、403/404/500                             | `components/layout/*`、`app/router.tsx`                                                                               | 三种断点不塌；Tab 键可走完导航；暗色切换无闪烁                   |
+| M2 鉴权         | 登录页（zod 校验）、token 存储、路由守卫、401 处理、登出                                        | `features/auth/*`、`api/auth.ts`、`lib/storage.ts`                                                                    | 正确/错误密码、无 token 直访、登出后回跳三个用例过；刷新保持登录 |
+| M3 表格底座     | `DataTable` + `SearchForm` + 分页 + 排序 + 列显隐 + 三态 + 批量选择                             | `components/common/data-table/*`、`hooks/use-table-query.ts`                                                          | 用一条 Mock 数据集跑通；加载/空/错可切换复现；列配置持久化       |
+| M4 用户管理     | 用户列表 + 新建/编辑抽屉 + 删除确认（第一个完整 CRUD 样板）                                     | `features/system/users/*`、`api/user.ts`                                                                              | 全流程可用；表单校验覆盖必填/长度/邮箱；操作后有 toast           |
+| M5 角色与菜单   | 角色 CRUD + 菜单授权树；菜单 CRUD（树形）                                                       | `features/system/{roles,menus}/*`、`api/{role,menu}.ts`                                                               | 改权限后侧边栏即时变化；树形半选态正确                           |
+| M6 仪表盘与体验 | 统计卡 + 图表、命令面板（⌘K）、骨架屏、a11y 打磨                                                | `features/dashboard/*`、`components/layout/command-menu.tsx`                                                          | 首屏 gzip ≤ 300KB；路由懒加载生效；Lighthouse a11y ≥ 90          |
+| M7 开源化       | README（截图/GIF/快速开始/如何接后端）、CONTRIBUTING、CHANGELOG、LICENSE(Apache-2.0)、demo 部署 | 根目录文档、`.github/`、`docs/screenshots/`                                                                           | 新机器按 README 三条命令跑起来；demo 站点可体验                  |
+
+依赖关系：M0 → M1 → M2 → M3 硬串行；M4、M5 复用 M3 底座；M6、M7 收尾。
+
+## 7. 质量门禁
+
+- `tsc --noEmit` 零错误，`strict` 全开
+- ESLint 零 warning；未使用变量与导入顺序为 error
+- 单测：`lib/`、`api/`、`features/auth` 行覆盖 ≥ 80%；组件测覆盖交互而非快照
+- 提交规范：Conventional Commits；PR 模板含「影响文件 / 验证方式 / 截图」
+- 包体预算：首屏 JS gzip ≤ 300KB，超出阻断 CI
+
+## 8. 风险与决策点
+
+| 风险                           | 应对                                                             |
+| ------------------------------ | ---------------------------------------------------------------- |
+| shadcn CLI / Tailwind 4 演进快 | 锁 major 版本；`components/ui` 生成后冻结，升级单独开 PR         |
+| 骨架过度设计                   | 只保留一个 CRUD 样板（用户），其余靠文档说明「照着抄」，不堆抽象 |
+| Mock 与真实后端差异            | `api/types.ts` 作为字段契约，接入时按它对齐；README 给出改造清单 |
+| 表格大数据量                   | 服务端分页优先，虚拟滚动按需再引，不提前优化                     |
+
+## 9. 下一步（M0 第一批改动）
+
+1. `git init` + `.gitignore` + `LICENSE`（Apache-2.0）
+2. `pnpm create vite . --template react-ts`，装 `tailwindcss @tailwindcss/vite`，配 `@` 别名
+3. `pnpm dlx shadcn@latest init`，按需 `add button card input form table dialog sheet dropdown-menu sonner skeleton avatar badge tabs`
+4. 建 `src/app`、`src/components/{layout,common}`、`src/api/{mock}`、`src/lib`、`src/hooks` 占位目录
+5. 配 ESLint 9 flat + Prettier + husky + lint-staged + commitlint，CI 四道门跑通
+6. 写 `docs/design/M0-scaffold.md`，确认后再落代码
