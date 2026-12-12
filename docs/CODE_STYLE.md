@@ -153,14 +153,20 @@ type: feat | fix | refactor | docs | test | chore | style | perf
 - 页面上只允许一个 `h1`，由 `PageHeader` 输出；卡片标题用 `text-base`，不抢层级
 - 长文本必须 `truncate` 或 `line-clamp-*`，不允许撑破容器
 
-### 11.5 可访问性
+### 11.5 状态表达
+
+- 导航选中 = 品牌色淡底 + 品牌色文字 + 左侧 4×16 指示条，三者同源（`--nav-active-*`），只改其中一项算没改
+- 不可用态用 `opacity` 或 `text-muted-foreground`，不要靠改字号表达
+- 危险操作用 `destructive`，不自己调红色
+
+### 11.6 可访问性
 
 - 玻璃元素上的正文对比度 ≥ 4.5:1；达不到就把正文移到实底容器
 - 图标按钮必须有 `aria-label`，装饰图标 `aria-hidden="true"`
 - 焦点环不可省略，`focus-visible:ring-2 ring-ring ring-offset-2` 全局统一
 - 纯装饰层（光晕、纹理等，若将来加入）必须 `aria-hidden` + `pointer-events-none`
 
-### 11.6 新增组件的默认动作
+### 11.7 新增组件的默认动作
 
 1. 先判断属于哪种材质，用 `Surface` / `SectionCard`，不要直接写 `bg-white/60`；模糊更不要自己加
 2. 颜色、圆角、阴影取 token，不写死 oklch 值

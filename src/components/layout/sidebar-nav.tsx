@@ -33,17 +33,29 @@ export function SidebarNav({ collapsed = false, onNavigate }: SidebarNavProps) {
                   onClick={onNavigate}
                   className={({ isActive }) =>
                     cn(
-                      'flex items-center gap-2 rounded-md px-2 py-2 text-sm transition-colors',
+                      'relative flex items-center gap-2 rounded-md px-2 py-2 text-sm transition-colors',
                       'focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
                       collapsed && 'justify-center',
                       isActive
-                        ? 'bg-sidebar-accent font-medium text-sidebar-accent-foreground'
-                        : 'text-muted-foreground hover:bg-sidebar-accent/60 hover:text-foreground',
+                        ? 'bg-[var(--nav-active-bg)] font-medium text-[var(--nav-active-fg)]'
+                        : 'text-muted-foreground hover:bg-sidebar-accent hover:text-foreground',
                     )
                   }
                 >
-                  <Icon className="size-4 shrink-0" aria-hidden="true" />
-                  {!collapsed && <span className="truncate">{item.title}</span>}
+                  {/* children 用函数形式才能拿到 isActive，指示条要和选中样式同源 */}
+                  {({ isActive }) => (
+                    <>
+                      {/* 左侧指示条：折叠时隐藏，避免和居中的图标挤在一起 */}
+                      {!collapsed && isActive && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute top-1/2 left-0 h-4 w-1 -translate-y-1/2 rounded-full bg-[var(--nav-active-bar)]"
+                        />
+                      )}
+                      <Icon className="size-4 shrink-0" aria-hidden="true" />
+                      {!collapsed && <span className="truncate">{item.title}</span>}
+                    </>
+                  )}
                 </NavLink>
               )
 

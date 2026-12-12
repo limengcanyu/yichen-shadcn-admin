@@ -148,6 +148,10 @@
     0 18px 40px oklch(0.24 0.02 260 / 8%);
   --glass-sheen: oklch(1 0 0 / 18%);
   --bar-bg: oklch(1 0 0 / 92%);
+  /* 导航选中态：底、字、左侧指示条三件套，缺一项都会「不明显」 */
+  --nav-active-bg: oklch(0.55 0.18 262 / 12%);
+  --nav-active-fg: oklch(0.42 0.17 262);
+  --nav-active-bar: oklch(0.55 0.18 262);
 }
 
 .dark {
@@ -158,6 +162,9 @@
   --glass-shadow: 0 1px 0 oklch(1 0 0 / 6%) inset, 0 10px 30px oklch(0 0 0 / 35%);
   --glass-sheen: oklch(1 0 0 / 6%);
   --bar-bg: oklch(0.16 0.008 260 / 96%);
+  --nav-active-bg: oklch(0.68 0.15 262 / 20%);
+  --nav-active-fg: oklch(0.9 0.05 262);
+  --nav-active-bar: oklch(0.72 0.15 262);
 }
 
 /* 壳层半透明面：底色 + 顶部上亮渐变，只有边框由使用方决定 */
@@ -181,7 +188,7 @@
 }
 
 /* 完整玻璃面：面板 + 1px 半透明边 + 顶部内高光 + 极轻上亮渐变
- * 注意：卡片不用 backdrop-filter。背景本身是平滑渐变，模糊几乎没有视觉收益，
+ * 注意：卡片不用 backdrop-filter。画布是纯色，模糊几乎没有视觉收益，
  * 而大面积模糊在中低端机上成本很高，部分渲染环境（含自动化截图）还会整层丢失。
  * 真实模糊只留给壳层（sidebar / header），那里的模糊才有意义。 */
 @utility glass {
