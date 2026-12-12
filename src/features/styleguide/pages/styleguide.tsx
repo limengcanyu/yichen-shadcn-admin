@@ -1,0 +1,158 @@
+import { PageHeader } from '@/components/common/page-header'
+import { SectionCard } from '@/components/common/section-card'
+import { Surface } from '@/components/common/surface'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+
+const typeScale = [
+  { token: 'text-2xl / 24', className: 'text-2xl', sample: '大数字与空状态标题' },
+  { token: 'text-xl / 20', className: 'text-xl', sample: '页面标题（PageHeader 输出）' },
+  { token: 'text-base / 16', className: 'text-base', sample: '卡片标题' },
+  { token: 'text-sm / 14', className: 'text-sm', sample: '正文、表格单元、表单' },
+  { token: 'text-xs / 12', className: 'text-xs', sample: '辅助信息、标签' },
+]
+
+const colors = [
+  { name: 'background', className: 'bg-background' },
+  { name: 'card', className: 'bg-card' },
+  { name: 'primary', className: 'bg-primary' },
+  { name: 'secondary', className: 'bg-secondary' },
+  { name: 'muted', className: 'bg-muted' },
+  { name: 'destructive', className: 'bg-destructive' },
+  { name: 'accent-brand', className: 'bg-[var(--accent-brand)]' },
+]
+
+const radii = [
+  { token: 'rounded-sm / 6', className: 'rounded-sm' },
+  { token: 'rounded-md / 8', className: 'rounded-md' },
+  { token: 'rounded-card / 12', className: 'rounded-card' },
+]
+
+const shadows = [
+  { token: 'shadow-sm', className: 'shadow-sm' },
+  { token: 'shadow-md', className: 'shadow-md' },
+  { token: 'shadow-lg', className: 'shadow-lg' },
+]
+
+const spacings = [
+  { token: 'gap-2 / 8', className: 'w-2' },
+  { token: 'gap-3 / 12', className: 'w-3' },
+  { token: 'gap-4 / 16', className: 'w-4' },
+  { token: 'gap-6 / 24', className: 'w-6' },
+]
+
+/**
+ * 样式指南：token 与组件状态的唯一展示入口。
+ * 新增 token 或公共组件时在这里加一块示例，改完对着它验收；
+ * 后续里程碑（表格、表单、弹窗）也统一往这里补。
+ */
+export function StyleguidePage() {
+  return (
+    <div>
+      <PageHeader
+        title="样式指南"
+        description="视觉 token 与组件状态的集中展示，改样式后先看这一页。"
+        actions={<Badge variant="outline">开发辅助</Badge>}
+      />
+
+      <div className="grid gap-4 xl:grid-cols-2">
+        <SectionCard title="字体阶梯" description="只允许 5 档，禁止 13/15/18 这类中间值">
+          <ul className="space-y-3">
+            {typeScale.map((item) => (
+              <li key={item.token} className="flex items-baseline justify-between gap-4">
+                <span className={item.className}>{item.sample}</span>
+                <code className="shrink-0 text-xs text-muted-foreground">{item.token}</code>
+              </li>
+            ))}
+          </ul>
+        </SectionCard>
+
+        <SectionCard title="颜色" description="中性灰打底，强调色仅用于主操作与当前态">
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {colors.map((color) => (
+              <li key={color.name} className="space-y-1.5">
+                <div className={`h-10 rounded-md border ${color.className}`} />
+                <p className="text-xs text-muted-foreground">{color.name}</p>
+              </li>
+            ))}
+          </ul>
+        </SectionCard>
+
+        <SectionCard title="材质分层" description="玻璃只给壳层与概览，数据容器用实底">
+          <div className="space-y-3">
+            <Surface variant="glass" className="p-4">
+              <p className="text-sm font-medium">glass · 概览卡片</p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                半透明底 + 顶部内高光 + 冷灰细边（真实模糊只留给侧边栏/顶栏）
+              </p>
+            </Surface>
+            <Surface variant="solid" className="p-4">
+              <p className="text-sm font-medium">solid · 表格 / 表单容器</p>
+              <p className="mt-1 text-xs text-muted-foreground">实底 + 1px 边 + 轻投影</p>
+            </Surface>
+            <Surface variant="inset" className="p-4">
+              <p className="text-sm font-medium">inset · 空状态</p>
+              <p className="mt-1 text-xs text-muted-foreground">虚线边 + 更浅底色</p>
+            </Surface>
+          </div>
+        </SectionCard>
+
+        <SectionCard title="圆角与阴影" description="圆角三档，阴影四档（含玻璃专用）">
+          <div className="grid grid-cols-3 gap-3">
+            {radii.map((item) => (
+              <div key={item.token} className="space-y-1.5">
+                <div className={`h-12 border bg-card ${item.className}`} />
+                <p className="text-xs text-muted-foreground">{item.token}</p>
+              </div>
+            ))}
+          </div>
+          <div className="mt-4 grid grid-cols-3 gap-3">
+            {shadows.map((item) => (
+              <div key={item.token} className="space-y-1.5">
+                <div className={`h-12 rounded-md border bg-card ${item.className}`} />
+                <p className="text-xs text-muted-foreground">{item.token}</p>
+              </div>
+            ))}
+          </div>
+        </SectionCard>
+
+        <SectionCard title="按钮" description="主操作不超过一个，其余用 outline / ghost">
+          <div className="flex flex-wrap items-center gap-2">
+            <Button>主操作</Button>
+            <Button variant="secondary">次要</Button>
+            <Button variant="outline">描边</Button>
+            <Button variant="ghost">幽灵</Button>
+            <Button variant="destructive">危险</Button>
+            <Button variant="link">链接</Button>
+          </div>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <Button size="sm">小号</Button>
+            <Button>默认</Button>
+            <Button size="lg">大号</Button>
+            <Button disabled>禁用</Button>
+          </div>
+        </SectionCard>
+
+        <SectionCard title="标签" description="状态用语义色，分类用 outline">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge>默认</Badge>
+            <Badge variant="secondary">次要</Badge>
+            <Badge variant="outline">描边</Badge>
+            <Badge variant="destructive">危险</Badge>
+          </div>
+        </SectionCard>
+
+        <SectionCard title="间距与栅格" description="4px 基准，常用档位只有这四档">
+          <ul className="space-y-3">
+            {spacings.map((item) => (
+              <li key={item.token} className="flex items-center gap-4">
+                <span className="w-24 shrink-0 text-xs text-muted-foreground">{item.token}</span>
+                <span className={`h-2 rounded-sm bg-[var(--accent-brand)]/40 ${item.className}`} />
+              </li>
+            ))}
+          </ul>
+        </SectionCard>
+      </div>
+    </div>
+  )
+}

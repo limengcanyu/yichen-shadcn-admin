@@ -1,4 +1,4 @@
-import { LayoutDashboard, Users, type LucideIcon } from 'lucide-react'
+import { LayoutDashboard, Palette, Users, type LucideIcon } from 'lucide-react'
 
 export interface NavItem {
   title: string
@@ -21,7 +21,10 @@ export interface NavGroup {
 export const navGroups: NavGroup[] = [
   {
     label: '总览',
-    items: [{ title: '工作台', path: '/', icon: LayoutDashboard }],
+    items: [
+      { title: '工作台', path: '/', icon: LayoutDashboard },
+      { title: '样式指南', path: '/styleguide', icon: Palette },
+    ],
   },
   {
     label: '系统管理',

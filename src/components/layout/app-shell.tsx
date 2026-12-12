@@ -14,7 +14,7 @@ export function AppShell() {
 
   return (
     <TooltipProvider delayDuration={200}>
-      <div className="flex min-h-svh bg-muted/20">
+      <div className="relative flex min-h-svh">
         <Sidebar />
         <div className="flex min-w-0 flex-1 flex-col">
           <Header />

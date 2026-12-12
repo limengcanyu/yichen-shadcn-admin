@@ -11,7 +11,7 @@ export function Header() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-background/80 px-3 backdrop-blur md:px-6">
+    <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border/60 bar-panel px-3 md:px-6">
       <Button
         variant="ghost"
         size="icon"

@@ -8,6 +8,8 @@
 @theme inline {
   --font-heading: var(--font-sans);
   --font-sans: 'Geist Variable', sans-serif;
+  /* 卡片专用圆角：12px，按钮/输入框继续用 rounded-md(8px) */
+  --radius-card: 0.75rem;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -49,7 +51,8 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
+  /* 画布不用纯白：比卡片暗一档，玻璃卡片才有「浮起来」的层次 */
+  --background: oklch(0.984 0.003 264);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
@@ -77,7 +80,8 @@
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
   --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
+  /* 侧边栏选中态带一点品牌靛蓝，避免纯灰显得像系统默认控件 */
+  --sidebar-accent: oklch(0.95 0.015 262);
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
@@ -111,7 +115,7 @@
   --sidebar-foreground: oklch(0.985 0 0);
   --sidebar-primary: oklch(0.488 0.243 264.376);
   --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent: oklch(0.3 0.02 262 / 75%);
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
@@ -126,5 +130,115 @@
   }
   html {
     @apply font-sans;
+  }
+}
+
+/* ------------------------------------------------------------------
+ * 视觉层 token（详见 docs/design/M1.5-visual-style.md）
+ * 玻璃材质只在壳层与概览容器使用，数据容器走实底，避免对比度不足。
+ * ------------------------------------------------------------------ */
+:root {
+  --accent-brand: oklch(0.55 0.18 262);
+  --glass-bg: oklch(1 0 0 / 72%);
+  /* 亮色下白边框看不见，改用冷灰细线，玻璃才有边界 */
+  --glass-border: oklch(0.45 0.02 262 / 10%);
+  --glass-blur: 18px;
+  --glass-shadow:
+    0 1px 0 oklch(1 0 0 / 85%) inset, 0 6px 16px oklch(0.24 0.02 260 / 6%),
+    0 18px 40px oklch(0.24 0.02 260 / 8%);
+  --glass-sheen: oklch(1 0 0 / 18%);
+  --bar-bg: oklch(1 0 0 / 92%);
+  --grid-line: oklch(0.2 0.02 260 / 4%);
+  --aurora-1: oklch(0.72 0.12 262 / 28%);
+  --aurora-2: oklch(0.78 0.1 200 / 18%);
+  --aurora-3: oklch(0.75 0.1 320 / 13%);
+}
+
+.dark {
+  --accent-brand: oklch(0.68 0.15 262);
+  --glass-bg: oklch(0.24 0.012 260 / 58%);
+  --glass-border: oklch(1 0 0 / 9%);
+  --glass-blur: 16px;
+  --glass-shadow: 0 1px 0 oklch(1 0 0 / 6%) inset, 0 10px 30px oklch(0 0 0 / 35%);
+  --glass-sheen: oklch(1 0 0 / 6%);
+  --bar-bg: oklch(0.16 0.008 260 / 96%);
+  --grid-line: oklch(1 0 0 / 5%);
+  --aurora-1: oklch(0.62 0.14 262 / 22%);
+  --aurora-2: oklch(0.58 0.12 200 / 16%);
+  --aurora-3: oklch(0.6 0.12 320 / 12%);
+}
+
+/* 壳层半透明面：底色 + 顶部上亮渐变，只有边框由使用方决定 */
+@utility glass-panel {
+  background-color: var(--glass-bg);
+  background-image: linear-gradient(180deg, var(--glass-sheen), transparent 55%);
+}
+
+/* 顶部工具栏：内容会从下面滚过，所以透明度更低，避免文字透过来干扰阅读 */
+@utility bar-panel {
+  background-color: var(--bar-bg);
+  background-image: linear-gradient(180deg, var(--glass-sheen), transparent 55%);
+}
+
+/* 真实毛玻璃模糊：仅侧边栏使用。
+ * 顶栏也开模糊时会和 background-attachment: fixed 的画布叠出彩色条带（Chromium 合成问题），
+ * 而背景本身是平滑渐变，模糊几乎没有视觉收益，所以只在这里保留。 */
+@utility glass-blur {
+  backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+}
+
+/* 完整玻璃面：面板 + 1px 半透明边 + 顶部内高光 + 极轻上亮渐变
+ * 注意：卡片不用 backdrop-filter。背景本身是平滑渐变，模糊几乎没有视觉收益，
+ * 而大面积模糊在中低端机上成本很高，部分渲染环境（含自动化截图）还会整层丢失。
+ * 真实模糊只留给壳层（sidebar / header），那里的模糊才有意义。 */
+@utility glass {
+  background-color: var(--glass-bg);
+  background-image: linear-gradient(180deg, var(--glass-sheen), transparent 60%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+/* 极淡网格：给玻璃边缘提供参照，不透明度压到 4%，只在大面积空白处可见 */
+@utility bg-canvas {
+  background-color: var(--background);
+  /* 背景固定在视口，滚动时不重绘，也避免玻璃面板采样到移动的底图 */
+  background-attachment: fixed;
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px),
+    radial-gradient(46rem 46rem at 6% -12%, var(--aurora-1), transparent 72%),
+    radial-gradient(50rem 50rem at 96% 30%, var(--aurora-2), transparent 74%),
+    radial-gradient(40rem 40rem at 58% 112%, var(--aurora-3), transparent 76%);
+  background-size:
+    32px 32px,
+    32px 32px,
+    auto,
+    auto,
+    auto;
+  background-repeat: repeat, repeat, no-repeat, no-repeat, no-repeat;
+}
+
+/* 数字等宽，避免统计数值变化时宽度跳动 */
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 降级 1：不支持 backdrop-filter 时退回实底，视觉变朴素但不糊 */
+@supports not (backdrop-filter: blur(1px)) {
+  :root {
+    --glass-bg: var(--card);
+  }
+  .dark {
+    --glass-bg: var(--card);
+  }
+}
+
+/* 降级 2：系统开启「减少透明度」时，所有玻璃变实底 */
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  .dark {
+    --glass-bg: var(--card);
+    --glass-blur: 0px;
   }
 }

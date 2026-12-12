@@ -18,7 +18,7 @@ export function Sidebar() {
       aria-label="侧边栏"
       data-collapsed={collapsed}
       className={cn(
-        'sticky top-0 hidden h-svh shrink-0 flex-col border-r bg-sidebar',
+        'sticky top-0 hidden h-svh shrink-0 flex-col border-r border-border/60 glass-panel glass-blur',
         'transition-[width] duration-200 ease-out md:flex',
         collapsed ? 'w-16' : 'w-64',
       )}

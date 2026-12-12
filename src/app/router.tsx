@@ -5,6 +5,7 @@ import { RouteErrorBoundary } from '@/app/error-boundary'
 import { ErrorPage } from '@/components/common/error-page'
 import { AppShell } from '@/components/layout/app-shell'
 import { OverviewPage } from '@/features/dashboard/pages/overview'
+import { StyleguidePage } from '@/features/styleguide/pages/styleguide'
 import { UserListPage } from '@/features/system/users/pages/user-list'
 
 /**
@@ -21,6 +22,11 @@ export const routes: RouteObject[] = [
     errorElement: <RouteErrorBoundary />,
     children: [
       { index: true, element: <OverviewPage />, handle: { title: '工作台' } satisfies RouteHandle },
+      {
+        path: 'styleguide',
+        element: <StyleguidePage />,
+        handle: { title: '样式指南' } satisfies RouteHandle,
+      },
       {
         path: 'system',
         handle: { title: '系统管理' } satisfies RouteHandle,

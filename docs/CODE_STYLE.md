@@ -100,3 +100,69 @@ type: feat | fix | refactor | docs | test | chore | style | perf
 3. 新增公共组件有 props 注释与一条测试
 4. 没有 `console.log`（`console.warn/error` 例外）
 5. 文档与实现不一致时，改文档而不是留着
+
+## 11. 视觉规范（强制）
+
+完整数值见 [design/M1.5-visual-style.md](design/M1.5-visual-style.md)，这里只列不可协商的约束。
+
+### 11.1 数值
+
+- 字号只用 5 档：`text-xs` / `text-sm` / `text-base` / `text-xl` / `text-2xl`，**禁止 `text-lg` 和任意值**
+- 间距只用 4 的倍数：`p-4` / `p-5` / `p-6` / `gap-2` / `gap-4` / `space-y-2` / `space-y-5`
+- 圆角只用三个语义值：控件 `rounded-md`、卡片 `rounded-card`、徽章 `rounded-sm`
+- 阴影只用 `shadow-sm` / `shadow-md` / `shadow-lg` 与玻璃专用的 `--glass-shadow`
+- 图标只用 3 档：`size-4` / `size-5`（按钮内特殊场景）/ `size-8`
+- 动效只用 150ms（hover）与 200ms（展开），只动 `opacity` 与 `transform`
+
+### 11.2 禁止
+
+```tsx
+// ❌ 任意值，破坏视觉节奏
+<div className="p-[18px] text-[13px] rounded-[10px]" />
+
+// ❌ 自造层级，浮层会互相盖住
+<div className="z-[9999]" />
+
+// ❌ 同屏堆叠玻璃，模糊叠加后发灰
+<Surface variant="glass"><Surface variant="glass" /></Surface>
+
+// ❌ 弹窗用玻璃，焦点区域反而不清晰
+<Dialog className="glass" />
+
+// ❌ 在卡片/顶栏上自己加模糊：叠在固定背景上会出彩色条带，性能也白花
+<div className="backdrop-blur-md" />
+```
+
+`backdrop-filter` 只允许出现在侧边栏的 `glass-blur` 一处，别的地方要玻璃感就用 `glass` / `bar-panel` 的半透明 + 上亮渐变 + 细边组合。
+
+### 11.3 材质选择
+
+| 场景                 | 用哪个                                                 |
+| -------------------- | ------------------------------------------------------ |
+| 侧边栏               | `glass-panel glass-blur`（布局壳统一处理，页面不用管） |
+| 顶栏                 | `bar-panel`（更实，内容会从下面滚过）                  |
+| 概览、仪表盘卡片     | `<SectionCard variant="glass">`                        |
+| 表格、表单、详情容器 | `<Surface variant="solid">`                            |
+| 空状态容器           | `<Surface variant="inset">`                            |
+| 弹窗、下拉、toast    | shadcn 默认实底，不加玻璃                              |
+
+### 11.4 排版细节
+
+- 所有数字（金额、数量、时间、统计）加 `tabular-nums`，避免宽度跳动
+- 表格单元格 14px，表头 14px 中等字重，不使用大写转换
+- 页面上只允许一个 `h1`，由 `PageHeader` 输出；卡片标题用 `text-base`，不抢层级
+- 长文本必须 `truncate` 或 `line-clamp-*`，不允许撑破容器
+
+### 11.5 可访问性
+
+- 玻璃元素上的正文对比度 ≥ 4.5:1；达不到就把正文移到实底容器
+- 图标按钮必须有 `aria-label`，装饰图标 `aria-hidden="true"`
+- 焦点环不可省略，`focus-visible:ring-2 ring-ring ring-offset-2` 全局统一
+- 纯装饰层（背景光晕、网格）必须 `aria-hidden` + `pointer-events-none`
+
+### 11.6 新增组件的默认动作
+
+1. 先判断属于哪种材质，用 `Surface` / `SectionCard`，不要直接写 `bg-white/60`；模糊更不要自己加
+2. 颜色、圆角、阴影取 token，不写死 oklch 值
+3. 加一条测试，并在 `/styleguide` 里加一个示例块
+4. 如果确实需要新 token，先改 `src/index.css` 和本规范，再写组件

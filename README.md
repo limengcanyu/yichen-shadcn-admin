@@ -6,12 +6,13 @@
 
 ## 状态
 
-**M1 布局壳就绪**（规划见 [docs/ROADMAP.md](docs/ROADMAP.md)，写法约定见 [docs/CODE_STYLE.md](docs/CODE_STYLE.md)）
+**M1.5 视觉层就绪**（规划见 [docs/ROADMAP.md](docs/ROADMAP.md)，写法约定见 [docs/CODE_STYLE.md](docs/CODE_STYLE.md)）
 
 | 阶段            | 状态   |
 | --------------- | ------ |
 | M0 骨架         | ✅     |
 | M1 布局壳       | ✅     |
+| M1.5 视觉层     | ✅     |
 | M2 鉴权         | 待开始 |
 | M3 表格底座     | 待开始 |
 | M4 用户管理     | 待开始 |
@@ -66,6 +67,7 @@ src/
 | ---- | --------- | ---------- | ----------- |
 | M0   | 82.9 kB   | 6.0 kB     | 384 KB      |
 | M1   | 154.2 kB  | 9.3 kB     | 620 KB      |
+| M1.5 | 155.7 kB  | 10.5 kB    | 640 KB      |
 
 ## 许可
 
