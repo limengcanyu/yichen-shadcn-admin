@@ -6,12 +6,12 @@
 
 ## 状态
 
-**M0 骨架就绪**（规划见 [docs/ROADMAP.md](docs/ROADMAP.md)）
+**M1 布局壳就绪**（规划见 [docs/ROADMAP.md](docs/ROADMAP.md)，写法约定见 [docs/CODE_STYLE.md](docs/CODE_STYLE.md)）
 
 | 阶段            | 状态   |
 | --------------- | ------ |
 | M0 骨架         | ✅     |
-| M1 布局壳       | 待开始 |
+| M1 布局壳       | ✅     |
 | M2 鉴权         | 待开始 |
 | M3 表格底座     | 待开始 |
 | M4 用户管理     | 待开始 |
@@ -40,21 +40,21 @@ pnpm dev
 
 ## 技术栈
 
-React 19 · Vite 8 · TypeScript 7（strict）· Tailwind CSS 4 · shadcn/ui（radix-nova）· Vitest · oxlint · Prettier
+React 19 · Vite 8 · TypeScript 7（strict）· Tailwind CSS 4 · shadcn/ui（radix-nova）· React Router 8 · Zustand 5 · Vitest · oxlint · Prettier
 
 ## 目录结构
 
 ```
 src/
-├── app/            # providers、router（M1 起）
+├── app/            # 路由表、错误边界、路由元信息类型
 ├── components/
 │   ├── ui/         # shadcn 生成物，不手改
-│   ├── layout/     # 布局壳（M1）
-│   └── common/     # 表格、表单等通用件（M3）
-├── features/       # 按领域划分的页面（M2 起）
+│   ├── layout/     # 布局壳：侧边栏、抽屉、顶栏、面包屑、主题切换
+│   └── common/     # 页头、空状态、错误页等通用件
+├── features/       # 按领域划分的页面
 ├── api/            # 数据访问层，页面不直接写请求
-├── lib/            # 工具函数
-├── hooks/          # 跨域 hooks
+├── lib/            # 纯函数（主题、格式化、权限）
+├── hooks/          # store 与跨域 hooks
 └── test/           # 测试初始化
 ```
 
@@ -65,6 +65,7 @@ src/
 | 版本 | JS (gzip) | CSS (gzip) | dist 总大小 |
 | ---- | --------- | ---------- | ----------- |
 | M0   | 82.9 kB   | 6.0 kB     | 384 KB      |
+| M1   | 154.2 kB  | 9.3 kB     | 620 KB      |
 
 ## 许可
 
