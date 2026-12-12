@@ -23,6 +23,9 @@
   --color-chart-3: var(--chart-3);
   --color-chart-2: var(--chart-2);
   --color-chart-1: var(--chart-1);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -138,7 +141,11 @@
  * 玻璃材质只在壳层与概览容器使用，数据容器走实底，避免对比度不足。
  * ------------------------------------------------------------------ */
 :root {
-  --accent-brand: oklch(0.55 0.18 262);
+  /* 品牌色唯一源头：换主题色只改这两个数，下面所有派生都跟着变 */
+  --brand-hue: 262;
+  --brand-chroma: 0.18;
+
+  --accent-brand: oklch(0.55 var(--brand-chroma) var(--brand-hue));
   --glass-bg: oklch(1 0 0 / 72%);
   /* 亮色下白边框看不见，改用冷灰细线，玻璃才有边界 */
   --glass-border: oklch(0.45 0.02 262 / 10%);
@@ -149,15 +156,15 @@
   --glass-sheen: oklch(1 0 0 / 18%);
   --bar-bg: oklch(1 0 0 / 92%);
   /* 导航选中态：底、字、左侧指示条三件套，缺一项都会「不明显」 */
-  --nav-active-bg: oklch(0.55 0.18 262 / 12%);
-  --nav-active-fg: oklch(0.42 0.17 262);
-  --nav-active-bar: oklch(0.55 0.18 262);
+  --nav-active-bg: oklch(0.55 var(--brand-chroma) var(--brand-hue) / 12%);
+  --nav-active-fg: oklch(0.42 calc(var(--brand-chroma) * 0.95) var(--brand-hue));
+  --nav-active-bar: oklch(0.55 var(--brand-chroma) var(--brand-hue));
   /* 主按钮：品牌色竖向渐变 + 顶部内高光 + 品牌色投影，比纯色更有厚度 */
-  --btn1-from: oklch(0.63 0.18 264);
-  --btn1-to: oklch(0.53 0.18 262);
-  --btn1-edge: oklch(0.49 0.17 262);
+  --btn1-from: oklch(0.63 var(--brand-chroma) calc(var(--brand-hue) + 2));
+  --btn1-to: oklch(0.53 var(--brand-chroma) var(--brand-hue));
+  --btn1-edge: oklch(0.49 calc(var(--brand-chroma) * 0.94) var(--brand-hue));
   --btn1-hi: oklch(1 0 0 / 26%);
-  --btn1-glow: oklch(0.55 0.18 262 / 28%);
+  --btn1-glow: oklch(0.55 var(--brand-chroma) var(--brand-hue) / 28%);
   /* 次要按钮：极浅的中性渐变，像一块抛过的小面板 */
   --btn2-from: oklch(0.985 0.002 264);
   --btn2-to: oklch(0.952 0.005 264);
@@ -165,31 +172,77 @@
   --btn2-hi: oklch(1 0 0 / 85%);
   --btn2-shadow: oklch(0.24 0.02 260 / 8%);
   --btn2-hover: 0.97;
+  /* 语义色：状态用它，不要再各写各的绿 */
+  --success: oklch(0.55 0.14 155);
+  --warning: oklch(0.62 0.14 75);
+  --info: oklch(0.58 0.13 240);
+  /* 分段控件的选中块：亮色要比底色白，暗色要比底色亮 */
+  --segment-active-bg: oklch(1 0 0);
+}
+
+/* 主题色板：只改色相与彩度，亮度仍在下面两套里统一控制 */
+[data-accent='indigo'] {
+  --brand-hue: 262;
+  --brand-chroma: 0.18;
+}
+
+[data-accent='teal'] {
+  --brand-hue: 195;
+  --brand-chroma: 0.13;
+}
+
+[data-accent='violet'] {
+  --brand-hue: 292;
+  --brand-chroma: 0.16;
+}
+
+/* 琥珀彩度必须压低，否则在浅底上发脏 */
+[data-accent='amber'] {
+  --brand-hue: 82;
+  --brand-chroma: 0.14;
+}
+
+[data-accent='rose'] {
+  --brand-hue: 350;
+  --brand-chroma: 0.16;
 }
 
 .dark {
-  --accent-brand: oklch(0.68 0.15 262);
+  --accent-brand: oklch(0.68 calc(var(--brand-chroma) * 0.85) var(--brand-hue));
   --glass-bg: oklch(0.24 0.012 260 / 58%);
   --glass-border: oklch(1 0 0 / 9%);
   --glass-blur: 16px;
   --glass-shadow: 0 1px 0 oklch(1 0 0 / 6%) inset, 0 10px 30px oklch(0 0 0 / 35%);
   --glass-sheen: oklch(1 0 0 / 6%);
   --bar-bg: oklch(0.16 0.008 260 / 96%);
-  --nav-active-bg: oklch(0.68 0.15 262 / 20%);
-  --nav-active-fg: oklch(0.9 0.05 262);
-  --nav-active-bar: oklch(0.72 0.15 262);
+  --nav-active-bg: oklch(0.68 calc(var(--brand-chroma) * 0.85) var(--brand-hue) / 20%);
+  --nav-active-fg: oklch(0.9 calc(var(--brand-chroma) * 0.3) var(--brand-hue));
+  --nav-active-bar: oklch(0.72 calc(var(--brand-chroma) * 0.85) var(--brand-hue));
   /* 暗色按钮：提亮渐变、压暗投影，否则彩色按钮在深底上会「陷进去」 */
-  --btn1-from: oklch(0.68 0.17 265);
-  --btn1-to: oklch(0.57 0.17 262);
-  --btn1-edge: oklch(0.74 0.14 264 / 45%);
+  --btn1-from: oklch(0.68 calc(var(--brand-chroma) * 0.95) calc(var(--brand-hue) + 3));
+  --btn1-to: oklch(0.57 calc(var(--brand-chroma) * 0.95) var(--brand-hue));
+  --btn1-edge: oklch(0.74 calc(var(--brand-chroma) * 0.8) var(--brand-hue) / 45%);
   --btn1-hi: oklch(1 0 0 / 18%);
-  --btn1-glow: oklch(0.6 0.18 262 / 34%);
+  --btn1-glow: oklch(0.6 var(--brand-chroma) var(--brand-hue) / 34%);
   --btn2-from: oklch(1 0 0 / 9%);
   --btn2-to: oklch(1 0 0 / 3%);
   --btn2-edge: oklch(1 0 0 / 12%);
   --btn2-hi: oklch(1 0 0 / 8%);
   --btn2-shadow: oklch(0 0 0 / 35%);
   --btn2-hover: 1.12;
+  --success: oklch(0.72 0.15 155);
+  --warning: oklch(0.78 0.15 80);
+  --info: oklch(0.72 0.12 240);
+  --segment-active-bg: oklch(0.36 0.008 260);
+}
+
+/* 密度：Tailwind 的间距与字号都是 rem，改根字号即全局等比缩放 */
+html {
+  font-size: 16px;
+}
+
+html[data-density='compact'] {
+  font-size: 15px;
 }
 
 /* 壳层半透明面：底色 + 顶部上亮渐变，只有边框由使用方决定 */

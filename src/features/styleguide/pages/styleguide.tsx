@@ -3,6 +3,8 @@ import { SectionCard } from '@/components/common/section-card'
 import { Surface } from '@/components/common/surface'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { useAppearanceStore } from '@/hooks/use-appearance-store'
+import { ACCENT_OPTIONS } from '@/lib/appearance'
 
 const typeScale = [
   { token: 'text-2xl / 24', className: 'text-2xl', sample: '大数字与空状态标题' },
@@ -20,6 +22,13 @@ const colors = [
   { name: 'muted', className: 'bg-muted' },
   { name: 'destructive', className: 'bg-destructive' },
   { name: 'accent-brand', className: 'bg-[var(--accent-brand)]' },
+]
+
+/** 语义色：状态展示统一用这三档，不自己写 emerald/amber */
+const semanticColors = [
+  { name: 'success', className: 'bg-success', sample: '已完成、在线' },
+  { name: 'warning', className: 'bg-warning', sample: '待处理、即将到期' },
+  { name: 'info', className: 'bg-info', sample: '提示、进行中' },
 ]
 
 const radii = [
@@ -47,6 +56,8 @@ const spacings = [
  * 后续里程碑（表格、表单、弹窗）也统一往这里补。
  */
 export function StyleguidePage() {
+  const accent = useAppearanceStore((state) => state.accent)
+
   return (
     <div>
       <PageHeader
@@ -148,6 +159,37 @@ export function StyleguidePage() {
               <li key={item.token} className="flex items-center gap-4">
                 <span className="w-24 shrink-0 text-xs text-muted-foreground">{item.token}</span>
                 <span className={`h-2 rounded-sm bg-[var(--accent-brand)]/40 ${item.className}`} />
+              </li>
+            ))}
+          </ul>
+        </SectionCard>
+
+        <SectionCard
+          title="主题色板"
+          description="换色只改 --brand-hue / --brand-chroma，导航与按钮跟着变"
+        >
+          <ul className="grid grid-cols-3 gap-3">
+            {ACCENT_OPTIONS.map((item) => (
+              <li key={item.value} className="space-y-1.5">
+                <div className="h-10 rounded-md border" style={{ backgroundColor: item.swatch }} />
+                <p className="text-xs text-muted-foreground">
+                  {item.label} · {item.value}
+                </p>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-xs text-muted-foreground">
+            当前生效色：<code className="text-foreground">{accent}</code>
+          </p>
+        </SectionCard>
+
+        <SectionCard title="语义色" description="状态展示统一走这三档，不自己写绿和黄">
+          <ul className="space-y-3">
+            {semanticColors.map((item) => (
+              <li key={item.name} className="flex items-center gap-3">
+                <span className={`size-4 shrink-0 rounded-sm ${item.className}`} />
+                <span className="w-20 shrink-0 text-xs">{item.name}</span>
+                <span className="text-xs text-muted-foreground">{item.sample}</span>
               </li>
             ))}
           </ul>

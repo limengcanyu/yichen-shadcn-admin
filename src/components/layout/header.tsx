@@ -1,9 +1,9 @@
 import { Menu } from 'lucide-react'
 import { useState } from 'react'
 
+import { AppearancePanel } from '@/components/layout/appearance-panel'
 import { Breadcrumbs } from '@/components/layout/breadcrumbs'
 import { SidebarSheet } from '@/components/layout/sidebar-sheet'
-import { ThemeToggle } from '@/components/layout/theme-toggle'
 import { UserMenu } from '@/components/layout/user-menu'
 import { Button } from '@/components/ui/button'
 
@@ -25,7 +25,7 @@ export function Header() {
       <Breadcrumbs />
 
       <div className="ml-auto flex items-center gap-1">
-        <ThemeToggle />
+        <AppearancePanel />
         <UserMenu />
       </div>
 

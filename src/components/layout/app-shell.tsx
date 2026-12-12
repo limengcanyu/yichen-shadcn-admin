@@ -3,14 +3,14 @@ import { Outlet } from 'react-router'
 import { Header } from '@/components/layout/header'
 import { Sidebar } from '@/components/layout/sidebar'
 import { TooltipProvider } from '@/components/ui/tooltip'
-import { useThemeSync } from '@/hooks/use-theme-sync'
+import { useAppearanceSync } from '@/hooks/use-appearance-sync'
 
 /**
  * 后台布局壳：左侧导航 + 顶部工具条 + 内容区。
  * 所有登录后的页面都挂在这里，页面组件只负责内容，不重复写布局。
  */
 export function AppShell() {
-  useThemeSync()
+  useAppearanceSync()
 
   return (
     <TooltipProvider delayDuration={200}>

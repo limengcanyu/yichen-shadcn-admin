@@ -6,6 +6,7 @@ const progress = [
   { label: 'M0 骨架', done: true },
   { label: 'M1 布局壳', done: true },
   { label: 'M1.5 视觉层', done: true },
+  { label: 'M1.6 外观', done: true },
   { label: 'M2 鉴权', done: false },
   { label: 'M3 表格底座', done: false },
 ]
@@ -36,11 +37,7 @@ export function OverviewPage() {
             {progress.map((item) => (
               <li key={item.label} className="flex items-center justify-between">
                 <span className={item.done ? '' : 'text-muted-foreground'}>{item.label}</span>
-                <span
-                  className={
-                    item.done ? 'text-emerald-600 dark:text-emerald-400' : 'text-muted-foreground'
-                  }
-                >
+                <span className={item.done ? 'text-success' : 'text-muted-foreground'}>
                   {item.done ? '已完成' : '待开始'}
                 </span>
               </li>

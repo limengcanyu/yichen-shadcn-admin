@@ -3,19 +3,24 @@
   <head>
     <meta charset="UTF-8" />
     <script>
-      // 首屏防闪烁：在样式生效前把主题写到 <html> 上，避免先亮后暗。
-      // 这里的 key 必须与 src/lib/theme.ts 的 THEME_STORAGE_KEY 一致，否则刷新会闪白。
+      // 首屏防闪烁：在样式生效前把主题、主题色、密度写到 <html> 上，避免先亮后暗、先蓝后青。
+      // 这里的 key 与默认值必须与 src/lib/theme.ts、src/lib/appearance.ts 一致。
       ;(function () {
         try {
           var raw = localStorage.getItem('yichen-admin.theme')
-          var mode = raw ? JSON.parse(raw).state.mode : 'system'
+          var state = raw ? JSON.parse(raw).state || {} : {}
+          var mode = state.mode || 'system'
+          var accent = state.accent || 'indigo'
+          var density = state.density || 'comfortable'
           var dark =
             mode === 'dark' ||
             (mode !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)
           if (dark) document.documentElement.classList.add('dark')
           document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
+          document.documentElement.dataset.accent = accent
+          document.documentElement.dataset.density = density
         } catch (error) {
-          // 存储不可用（如隐私模式）时退回亮色，不影响页面可用性
+          // 存储不可用（如隐私模式）时退回亮色 + 默认外观，不影响页面可用性
         }
       })()
     </script>
