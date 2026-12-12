@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 
 import indexHtml from '../../index.html?raw'
+import indexCss from '../index.css?raw'
 import {
   ACCENT_OPTIONS,
   DEFAULT_ACCENT,
@@ -51,5 +52,18 @@ describe('appearance', () => {
     expect(indexHtml).toContain(`state.density || '${DEFAULT_DENSITY}'`)
     expect(indexHtml).toContain('dataset.accent')
     expect(indexHtml).toContain('dataset.density')
+  })
+
+  /**
+   * 色板定义分散在 TS（面板用）和 CSS（配色用）两处，
+   * 只改一边就会出现「面板有色点但点了没反应」或「CSS 有颜色但选不到」。
+   */
+  it('每个色板在 index.css 里都有对应的 data-accent 规则', () => {
+    for (const option of ACCENT_OPTIONS) {
+      expect(indexCss).toContain(`[data-accent='${option.value}']`)
+    }
+
+    const rules = indexCss.match(/\[data-accent='[^']+'\]/g) ?? []
+    expect(new Set(rules).size).toBe(ACCENT_OPTIONS.length)
   })
 })

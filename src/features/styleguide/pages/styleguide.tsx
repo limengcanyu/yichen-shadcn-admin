@@ -166,7 +166,7 @@ export function StyleguidePage() {
 
         <SectionCard
           title="主题色板"
-          description="换色只改 --brand-hue / --brand-chroma，导航与按钮跟着变"
+          description="换色只改 --brand-hue / --brand-chroma（个别色加 --brand-l-shift），导航与按钮跟着变"
         >
           <ul className="grid grid-cols-3 gap-3">
             {ACCENT_OPTIONS.map((item) => (

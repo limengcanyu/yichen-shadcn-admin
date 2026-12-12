@@ -177,7 +177,7 @@ type: feat | fix | refactor | docs | test | chore | style | perf
 ### 11.8 品牌色与语义色
 
 - 品牌色唯一源头是 `--brand-hue` / `--brand-chroma`，所有品牌相关 token（`--accent-brand`、`--nav-active-*`、`--btn1-*`、`--btn2-*`）都必须用 `oklch(... var(--brand-chroma) var(--brand-hue))` 派生，**不允许再写第二处色相常量**
-- 新增色板只能在 `[data-accent='...']` 里改这两个数，并在 `src/lib/appearance.ts` 的 `ACCENT_OPTIONS` 里同步一条（含中文名与色点值），两处漏一处算没做完
-- 品牌色不提供绿色：绿色固定表示「成功」。语义状态一律用 `success` / `warning` / `info` / `destructive`，不要用 `text-emerald-600`、`bg-red-500` 这类色阶硬编码表达状态
+- 新增色板只能在 `[data-accent='...']` 里改 `--brand-hue` / `--brand-chroma`，个别色可加 `--brand-l-shift`（取值范围 0 ~ -0.08，超出会把按钮白字压到 4.5:1 以下），并在 `src/lib/appearance.ts` 的 `ACCENT_OPTIONS` 里同步一条（含中文名与色点值），两处漏一处算没做完（有测试断言）
+- 品牌色不提供绿色：绿色固定表示「成功」。新增色也必须和 `success`(155) / `warning`(75) / `info`(240) / `destructive`(27) 的色相拉开，宁可少一个色也不要语义打架。语义状态一律用 `success` / `warning` / `info` / `destructive`，不要用 `text-emerald-600`、`bg-red-500` 这类色阶硬编码表达状态
 - 语义色与品牌色互不替代：品牌色用于「可操作、被选中」，语义色用于「结果状态」，一个按钮的成功提示不要用品牌色
 - 存储里读到的外观值必须过 `normalizeAccent` / `normalizeDensity`，色板下线或存储被改坏时兜回默认值，不允许把非法值直接挂到 `<html>`

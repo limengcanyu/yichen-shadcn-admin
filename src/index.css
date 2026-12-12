@@ -144,8 +144,10 @@
   /* 品牌色唯一源头：换主题色只改这两个数，下面所有派生都跟着变 */
   --brand-hue: 262;
   --brand-chroma: 0.18;
+  /* 深浅偏移：个别色（如酒红）需要整体压暗才像它自己，默认 0 不影响其它色 */
+  --brand-l-shift: 0;
 
-  --accent-brand: oklch(0.55 var(--brand-chroma) var(--brand-hue));
+  --accent-brand: oklch(calc(0.55 + var(--brand-l-shift)) var(--brand-chroma) var(--brand-hue));
   --glass-bg: oklch(1 0 0 / 72%);
   /* 亮色下白边框看不见，改用冷灰细线，玻璃才有边界 */
   --glass-border: oklch(0.45 0.02 262 / 10%);
@@ -156,15 +158,23 @@
   --glass-sheen: oklch(1 0 0 / 18%);
   --bar-bg: oklch(1 0 0 / 92%);
   /* 导航选中态：底、字、左侧指示条三件套，缺一项都会「不明显」 */
-  --nav-active-bg: oklch(0.55 var(--brand-chroma) var(--brand-hue) / 12%);
-  --nav-active-fg: oklch(0.42 calc(var(--brand-chroma) * 0.95) var(--brand-hue));
-  --nav-active-bar: oklch(0.55 var(--brand-chroma) var(--brand-hue));
+  --nav-active-bg: oklch(
+    calc(0.55 + var(--brand-l-shift)) var(--brand-chroma) var(--brand-hue) / 12%
+  );
+  --nav-active-fg: oklch(
+    calc(0.42 + var(--brand-l-shift)) calc(var(--brand-chroma) * 0.95) var(--brand-hue)
+  );
+  --nav-active-bar: oklch(calc(0.55 + var(--brand-l-shift)) var(--brand-chroma) var(--brand-hue));
   /* 主按钮：品牌色竖向渐变 + 顶部内高光 + 品牌色投影，比纯色更有厚度 */
-  --btn1-from: oklch(0.63 var(--brand-chroma) calc(var(--brand-hue) + 2));
-  --btn1-to: oklch(0.53 var(--brand-chroma) var(--brand-hue));
-  --btn1-edge: oklch(0.49 calc(var(--brand-chroma) * 0.94) var(--brand-hue));
+  --btn1-from: oklch(
+    calc(0.63 + var(--brand-l-shift)) var(--brand-chroma) calc(var(--brand-hue) + 2)
+  );
+  --btn1-to: oklch(calc(0.53 + var(--brand-l-shift)) var(--brand-chroma) var(--brand-hue));
+  --btn1-edge: oklch(
+    calc(0.49 + var(--brand-l-shift)) calc(var(--brand-chroma) * 0.94) var(--brand-hue)
+  );
   --btn1-hi: oklch(1 0 0 / 26%);
-  --btn1-glow: oklch(0.55 var(--brand-chroma) var(--brand-hue) / 28%);
+  --btn1-glow: oklch(calc(0.55 + var(--brand-l-shift)) var(--brand-chroma) var(--brand-hue) / 28%);
   /* 次要按钮：极浅的中性渐变，像一块抛过的小面板 */
   --btn2-from: oklch(0.985 0.002 264);
   --btn2-to: oklch(0.952 0.005 264);
@@ -207,23 +217,45 @@
   --brand-chroma: 0.16;
 }
 
+/* 酒红比玫红深一档、彩度更低，才不会和玫红/危险色糊在一起 */
+[data-accent='wine'] {
+  --brand-hue: 8;
+  --brand-chroma: 0.14;
+  /* 压到 0.475（其它色是 0.55）才像酒红，不然会读成砖红或暗玫红 */
+  --brand-l-shift: -0.075;
+}
+
 .dark {
-  --accent-brand: oklch(0.68 calc(var(--brand-chroma) * 0.85) var(--brand-hue));
+  --accent-brand: oklch(
+    calc(0.68 + var(--brand-l-shift)) calc(var(--brand-chroma) * 0.85) var(--brand-hue)
+  );
   --glass-bg: oklch(0.24 0.012 260 / 58%);
   --glass-border: oklch(1 0 0 / 9%);
   --glass-blur: 16px;
   --glass-shadow: 0 1px 0 oklch(1 0 0 / 6%) inset, 0 10px 30px oklch(0 0 0 / 35%);
   --glass-sheen: oklch(1 0 0 / 6%);
   --bar-bg: oklch(0.16 0.008 260 / 96%);
-  --nav-active-bg: oklch(0.68 calc(var(--brand-chroma) * 0.85) var(--brand-hue) / 20%);
-  --nav-active-fg: oklch(0.9 calc(var(--brand-chroma) * 0.3) var(--brand-hue));
-  --nav-active-bar: oklch(0.72 calc(var(--brand-chroma) * 0.85) var(--brand-hue));
+  --nav-active-bg: oklch(
+    calc(0.68 + var(--brand-l-shift)) calc(var(--brand-chroma) * 0.85) var(--brand-hue) / 20%
+  );
+  --nav-active-fg: oklch(
+    calc(0.9 + var(--brand-l-shift) * 0.6) calc(var(--brand-chroma) * 0.3) var(--brand-hue)
+  );
+  --nav-active-bar: oklch(
+    calc(0.72 + var(--brand-l-shift)) calc(var(--brand-chroma) * 0.85) var(--brand-hue)
+  );
   /* 暗色按钮：提亮渐变、压暗投影，否则彩色按钮在深底上会「陷进去」 */
-  --btn1-from: oklch(0.68 calc(var(--brand-chroma) * 0.95) calc(var(--brand-hue) + 3));
-  --btn1-to: oklch(0.57 calc(var(--brand-chroma) * 0.95) var(--brand-hue));
-  --btn1-edge: oklch(0.74 calc(var(--brand-chroma) * 0.8) var(--brand-hue) / 45%);
+  --btn1-from: oklch(
+    calc(0.68 + var(--brand-l-shift)) calc(var(--brand-chroma) * 0.95) calc(var(--brand-hue) + 3)
+  );
+  --btn1-to: oklch(
+    calc(0.57 + var(--brand-l-shift)) calc(var(--brand-chroma) * 0.95) var(--brand-hue)
+  );
+  --btn1-edge: oklch(
+    calc(0.74 + var(--brand-l-shift)) calc(var(--brand-chroma) * 0.8) var(--brand-hue) / 45%
+  );
   --btn1-hi: oklch(1 0 0 / 18%);
-  --btn1-glow: oklch(0.6 var(--brand-chroma) var(--brand-hue) / 34%);
+  --btn1-glow: oklch(calc(0.6 + var(--brand-l-shift)) var(--brand-chroma) var(--brand-hue) / 34%);
   --btn2-from: oklch(1 0 0 / 9%);
   --btn2-to: oklch(1 0 0 / 3%);
   --btn2-edge: oklch(1 0 0 / 12%);
