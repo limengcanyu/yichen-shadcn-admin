@@ -113,19 +113,20 @@ yichen-shadcn-admin/
 
 每个里程碑内也是「设计文档 → 开发 → 测试 → 验收」四步，一个组件一轮。
 
-| 阶段            | 内容                                                                                            | 主要产出文件                                                                                                                | 验收标准                                                                   |
-| --------------- | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| M0 骨架         | 脚手架、Tailwind 4、shadcn 初始化、`@` 别名、ESLint/Prettier/husky、CI                          | `package.json`、`vite.config.ts`、`tsconfig*.json`、`components.json`、`eslint.config.js`、`.github/workflows/ci.yml`       | `pnpm dev` 起得来；lint/typecheck/build 全绿；空壳页可访问                 |
-| M1 布局壳       | AppShell、可折叠侧边栏、Header（面包屑/主题/用户菜单）、403/404/500                             | `components/layout/*`、`app/router.tsx`                                                                                     | 三种断点不塌；Tab 键可走完导航；暗色切换无闪烁                             |
-| M1.5 视觉层     | 设计 token（字号/间距/圆角/阴影/材质）、玻璃壳层、`/styleguide` 展示页                          | `src/index.css`、`components/common/{surface,section-card}.tsx`、`features/styleguide/*`                                    | 工作台玻璃、数据页实底；`/styleguide` 能看到全部 token；体积达标           |
-| M1.6 外观       | 品牌色板（6 色）+ 密度两档 + 语义色（success/warning/info）+ 外观面板，全部走 CSS 变量          | `src/lib/appearance.ts`、`hooks/use-appearance-store.ts`、`components/layout/appearance-panel.tsx`、`src/index.css`         | 换色/换密度即时生效且刷新不闪；旧存储能平滑迁移；`/styleguide` 有色板      |
-| M1.7 导航布局   | 侧边 / 顶部两套壳可切换并持久化；外观 Popover 升级为右侧设置抽屉；顶部形态面包屑下移内容区      | `components/layout/{app-shell,header,top-nav,brand-mark,settings-drawer}.tsx`、`lib/nav-layout.ts`、`hooks/use-ui-store.ts` | 两种形态下所有页面可用；切换后刷新保持；aside 条件渲染不在 DOM；移动端不塌 |
-| M2 鉴权         | 登录页（zod 校验）、token 存储、路由守卫、401 处理、登出                                        | `features/auth/*`、`api/auth.ts`、`lib/storage.ts`                                                                          | 正确/错误密码、无 token 直访、登出后回跳三个用例过；刷新保持登录           |
-| M3 表格底座     | `DataTable` + `SearchForm` + 分页 + 排序 + 列显隐 + 三态 + 批量选择                             | `components/common/data-table/*`、`hooks/use-table-query.ts`                                                                | 用一条 Mock 数据集跑通；加载/空/错可切换复现；列配置持久化                 |
-| M4 用户管理     | 用户列表 + 新建/编辑抽屉 + 删除确认（第一个完整 CRUD 样板）                                     | `features/system/users/*`、`api/user.ts`                                                                                    | 全流程可用；表单校验覆盖必填/长度/邮箱；操作后有 toast                     |
-| M5 角色与菜单   | 角色 CRUD + 菜单授权树；菜单 CRUD（树形）                                                       | `features/system/{roles,menus}/*`、`api/{role,menu}.ts`                                                                     | 改权限后侧边栏即时变化；树形半选态正确                                     |
-| M6 仪表盘与体验 | 统计卡 + 图表、命令面板（⌘K）、骨架屏、a11y 打磨                                                | `features/dashboard/*`、`components/layout/command-menu.tsx`                                                                | 首屏 gzip ≤ 300KB；路由懒加载生效；Lighthouse a11y ≥ 90                    |
-| M7 开源化       | README（截图/GIF/快速开始/如何接后端）、CONTRIBUTING、CHANGELOG、LICENSE(Apache-2.0)、demo 部署 | 根目录文档、`.github/`、`docs/screenshots/`                                                                                 | 新机器按 README 三条命令跑起来；demo 站点可体验                            |
+| 阶段            | 内容                                                                                                                      | 主要产出文件                                                                                                                             | 验收标准                                                                   |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| M0 骨架         | 脚手架、Tailwind 4、shadcn 初始化、`@` 别名、ESLint/Prettier/husky、CI                                                    | `package.json`、`vite.config.ts`、`tsconfig*.json`、`components.json`、`eslint.config.js`、`.github/workflows/ci.yml`                    | `pnpm dev` 起得来；lint/typecheck/build 全绿；空壳页可访问                 |
+| M1 布局壳       | AppShell、可折叠侧边栏、Header（面包屑/主题/用户菜单）、403/404/500                                                       | `components/layout/*`、`app/router.tsx`                                                                                                  | 三种断点不塌；Tab 键可走完导航；暗色切换无闪烁                             |
+| M1.5 视觉层     | 设计 token（字号/间距/圆角/阴影/材质）、玻璃壳层、`/styleguide` 展示页                                                    | `src/index.css`、`components/common/{surface,section-card}.tsx`、`features/styleguide/*`                                                 | 工作台玻璃、数据页实底；`/styleguide` 能看到全部 token；体积达标           |
+| M1.6 外观       | 品牌色板（6 色）+ 密度两档 + 语义色（success/warning/info）+ 外观面板，全部走 CSS 变量                                    | `src/lib/appearance.ts`、`hooks/use-appearance-store.ts`、`components/layout/appearance-panel.tsx`、`src/index.css`                      | 换色/换密度即时生效且刷新不闪；旧存储能平滑迁移；`/styleguide` 有色板      |
+| M1.7 导航布局   | 侧边 / 顶部两套壳可切换并持久化；外观 Popover 升级为右侧设置抽屉；顶部形态面包屑下移内容区                                | `components/layout/{app-shell,header,top-nav,brand-mark,settings-drawer}.tsx`、`lib/nav-layout.ts`、`hooks/use-ui-store.ts`              | 两种形态下所有页面可用；切换后刷新保持；aside 条件渲染不在 DOM；移动端不塌 |
+| M1.8 样板页     | 工作台与用户列表换成「像真项目」的版式：KPI 卡、CSS 趋势柱、来源占比、时间线、原生表格样板；壳层补 skip link 与暗色滚动条 | `features/dashboard/pages/overview.tsx`、`components/common/stat-card.tsx`、`features/system/users/*`、`components/layout/app-shell.tsx` | 示例数据有可见标注；884px 宽不横向裁切；键盘可达主内容；测试全绿           |
+| M2 鉴权         | 登录页（zod 校验）、token 存储、路由守卫、401 处理、登出                                                                  | `features/auth/*`、`api/auth.ts`、`lib/storage.ts`                                                                                       | 正确/错误密码、无 token 直访、登出后回跳三个用例过；刷新保持登录           |
+| M3 表格底座     | `DataTable` + `SearchForm` + 分页 + 排序 + 列显隐 + 三态 + 批量选择                                                       | `components/common/data-table/*`、`hooks/use-table-query.ts`                                                                             | 用一条 Mock 数据集跑通；加载/空/错可切换复现；列配置持久化                 |
+| M4 用户管理     | 用户列表 + 新建/编辑抽屉 + 删除确认（第一个完整 CRUD 样板）                                                               | `features/system/users/*`、`api/user.ts`                                                                                                 | 全流程可用；表单校验覆盖必填/长度/邮箱；操作后有 toast                     |
+| M5 角色与菜单   | 角色 CRUD + 菜单授权树；菜单 CRUD（树形）                                                                                 | `features/system/{roles,menus}/*`、`api/{role,menu}.ts`                                                                                  | 改权限后侧边栏即时变化；树形半选态正确                                     |
+| M6 仪表盘与体验 | 统计卡 + 图表、命令面板（⌘K）、骨架屏、a11y 打磨                                                                          | `features/dashboard/*`、`components/layout/command-menu.tsx`                                                                             | 首屏 gzip ≤ 300KB；路由懒加载生效；Lighthouse a11y ≥ 90                    |
+| M7 开源化       | README（截图/GIF/快速开始/如何接后端）、CONTRIBUTING、CHANGELOG、LICENSE(Apache-2.0)、demo 部署                           | 根目录文档、`.github/`、`docs/screenshots/`                                                                                              | 新机器按 README 三条命令跑起来；demo 站点可体验                            |
 
 依赖关系：M0 → M1 → M2 → M3 硬串行；M1.5/M1.6 是视觉层，做在 M2 之前，避免后面页面各自硬编码颜色；M1.7 是壳层形态，先于 M2 定掉，登录后的每一屏都受益；M4、M5 复用 M3 底座；M6、M7 收尾。
 
@@ -150,15 +151,16 @@ yichen-shadcn-admin/
 
 对照 ruoyi-vue-pro（yudao-ui-admin-vue3）与 vue-element-plus-admin 的布局设置，记下来以后迭代，不要临时想起就加。
 
-| 项                                  | 为什么延后                           | 计划       |
-| ----------------------------------- | ------------------------------------ | ---------- |
-| 标签栏（多页签）                    | 属于路由缓存与状态保持，不是壳层形态 | M6         |
-| 固定头部 / 显示 Logo / 页面切换动画 | 打磨项，不影响骨架成立               | M6         |
-| 灰色模式                            | 会让语义色全部失真，需要单独设计     | 按需求再议 |
-| 色弱模式                            | 真实可访问性需求，但要逐色校验对比度 | M6 之后    |
-| 混合布局（顶栏一级 + 侧边二级）     | 需要二级菜单，M5 才有                | M5 之后    |
-| 顶部导航「更多」溢出下拉            | 当前菜单数量不需要                   | M5         |
-| 内容区定宽 / 全宽切换               | 与布局模式组合爆炸，先不做           | 按需求再议 |
+| 项                                                      | 为什么延后                                 | 计划       |
+| ------------------------------------------------------- | ------------------------------------------ | ---------- |
+| 标签栏（多页签）                                        | 属于路由缓存与状态保持，不是壳层形态       | M6         |
+| 固定头部 / 显示 Logo / 页面切换动画                     | 打磨项，不影响骨架成立                     | M6         |
+| 灰色模式                                                | 会让语义色全部失真，需要单独设计           | 按需求再议 |
+| 色弱模式                                                | 真实可访问性需求，但要逐色校验对比度       | M6 之后    |
+| 混合布局（顶栏一级 + 侧边二级）                         | 需要二级菜单，M5 才有                      | M5 之后    |
+| 顶部导航「更多」溢出下拉                                | 当前菜单数量不需要                         | M5         |
+| 内容区定宽 / 全宽切换                                   | 与布局模式组合爆炸，先不做                 | 按需求再议 |
+| 顶栏工具组（搜索/命令面板 · 全屏 · 通知 · 设置 · 头像） | 命令面板与通知中心要配套，单加图标只会更空 | M6         |
 
 ## 10. 下一步（M0 第一批改动）
 

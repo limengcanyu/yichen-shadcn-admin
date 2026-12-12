@@ -271,10 +271,37 @@
 /* 密度：Tailwind 的间距与字号都是 rem，改根字号即全局等比缩放 */
 html {
   font-size: 16px;
+  /* 滚动条跟随主题，否则暗色下一条亮色滑块很出戏 */
+  scrollbar-color: oklch(0.6 0 0 / 40%) transparent;
+}
+
+html.dark {
+  scrollbar-color: oklch(0.55 0 0 / 55%) transparent;
 }
 
 html[data-density='compact'] {
   font-size: 15px;
+}
+
+/* WebKit 内核需要单独画滑块；背景裁掉 2px 留出内边距，视觉上更细 */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-color: oklch(0.6 0 0 / 40%);
+  background-clip: content-box;
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  background-color: oklch(0.55 0 0 / 55%);
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 /* 壳层半透明面：底色 + 顶部上亮渐变，只有边框由使用方决定 */
