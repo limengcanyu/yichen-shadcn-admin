@@ -4,6 +4,7 @@ import type { RouteHandle } from '@/app/route-handle'
 import { RouteErrorBoundary } from '@/app/error-boundary'
 import { RequireAuth } from '@/app/require-auth'
 import { ErrorPage } from '@/components/common/error-page'
+import { RequirePermission } from '@/components/common/require-permission'
 import { AppShell } from '@/components/layout/app-shell'
 import { LoginPage } from '@/features/auth/pages/login'
 import { OverviewPage } from '@/features/dashboard/pages/overview'
@@ -34,10 +35,22 @@ export const routes: RouteObject[] = [
     ),
     errorElement: <RouteErrorBoundary />,
     children: [
-      { index: true, element: <OverviewPage />, handle: { title: '工作台' } satisfies RouteHandle },
+      {
+        index: true,
+        element: (
+          <RequirePermission path="/">
+            <OverviewPage />
+          </RequirePermission>
+        ),
+        handle: { title: '工作台' } satisfies RouteHandle,
+      },
       {
         path: 'styleguide',
-        element: <StyleguidePage />,
+        element: (
+          <RequirePermission path="/styleguide">
+            <StyleguidePage />
+          </RequirePermission>
+        ),
         handle: { title: '样式指南' } satisfies RouteHandle,
       },
       {
@@ -48,7 +61,11 @@ export const routes: RouteObject[] = [
           { index: true, element: <Navigate to="users" replace /> },
           {
             path: 'users',
-            element: <UserListPage />,
+            element: (
+              <RequirePermission path="/system/users">
+                <UserListPage />
+              </RequirePermission>
+            ),
             handle: { title: '用户管理' } satisfies RouteHandle,
           },
         ],

@@ -1,8 +1,11 @@
 import type { ColumnDef } from '@tanstack/react-table'
+
+import type { MenuRecord } from '@/api/menus'
 import { useState } from 'react'
 import { toast } from 'sonner'
 
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
+import { PermissionTree } from '@/components/common/permission-tree'
 import { DataTable } from '@/components/common/data-table/data-table'
 import { DataTableColumnHeader } from '@/components/common/data-table/data-table-column-header'
 import { PageHeader } from '@/components/common/page-header'
@@ -42,6 +45,60 @@ const colors = [
 ]
 
 /** 语义色：状态展示统一用这三档，不自己写 emerald/amber */
+/** 权限树演示数据：与菜单表同构，只是不落库 */
+const permissionDemoMenus: MenuRecord[] = [
+  {
+    id: 'd1',
+    parentId: null,
+    title: '总览',
+    path: '',
+    type: 'dir',
+    icon: null,
+    order: 1,
+    permission: null,
+  },
+  {
+    id: 'd2',
+    parentId: 'd1',
+    title: '工作台',
+    path: '/',
+    type: 'menu',
+    icon: 'dashboard',
+    order: 1,
+    permission: null,
+  },
+  {
+    id: 'd3',
+    parentId: 'd1',
+    title: '样式指南',
+    path: '/styleguide',
+    type: 'menu',
+    icon: 'palette',
+    order: 2,
+    permission: null,
+  },
+  {
+    id: 'd4',
+    parentId: null,
+    title: '系统管理',
+    path: '',
+    type: 'dir',
+    icon: null,
+    order: 2,
+    permission: null,
+  },
+  {
+    id: 'd5',
+    parentId: 'd4',
+    title: '用户管理',
+    path: '/system/users',
+    type: 'menu',
+    icon: 'users',
+    order: 1,
+    permission: null,
+  },
+]
+
 const semanticColors = [
   { name: 'success', className: 'bg-success', sample: '已完成、在线' },
   { name: 'warning', className: 'bg-warning', sample: '待处理、即将到期' },
@@ -113,6 +170,7 @@ const spacings = [
 export function StyleguidePage() {
   const accent = useAppearanceStore((state) => state.accent)
   const [confirmOpen, setConfirmOpen] = useState(false)
+  const [permissionChecked, setPermissionChecked] = useState<string[]>(['d2'])
   const navLayout = useUiStore((state) => state.navLayout)
 
   return (
@@ -306,6 +364,22 @@ export function StyleguidePage() {
           />
         </SectionCard>
 
+        <SectionCard
+          title="树形选择"
+          description="只提交叶子节点，父级勾选与半选由子级推导；键盘 ↑↓ 移动、空格勾选"
+        >
+          <PermissionTree
+            items={permissionDemoMenus}
+            value={permissionChecked}
+            onChange={setPermissionChecked}
+            label="演示权限树"
+          />
+          <p className="mt-2 text-xs text-muted-foreground">
+            已选叶子：
+            <code className="text-foreground">{permissionChecked.join(', ') || '（空）'}</code>
+          </p>
+        </SectionCard>
+
         <SectionCard title="间距与栅格" description="4px 基准，常用档位只有这四档">
           <ul className="space-y-3">
             {spacings.map((item) => (
@@ -359,7 +433,7 @@ export function StyleguidePage() {
             <ul className="space-y-1.5">
               <li>· 侧边：竖向导航，选中态是淡底 + 品牌色文字 + 左侧竖条</li>
               <li>· 顶部：横向导航在顶栏，选中态是淡底 + 底部横条，面包屑下移到内容区顶部</li>
-              <li>· 两种形态共用 nav-config 与 --nav-active-*，换主题色同步生效</li>
+              <li>· 两种形态共用 useNavGroups 与 --nav-active-*，换主题色同步生效</li>
             </ul>
           </div>
         </SectionCard>
