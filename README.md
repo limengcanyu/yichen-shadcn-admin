@@ -14,7 +14,7 @@
 
 ## 状态
 
-**M2 鉴权就绪**（登录页 + 会话持久化 + 路由守卫 + 401 + 登出）（规划见 [docs/ROADMAP.md](docs/ROADMAP.md)，写法约定见 [docs/CODE_STYLE.md](docs/CODE_STYLE.md)）
+**M3 数据表格底座就绪**（DataTable + 搜索 + 排序 + 分页 + 列显隐 + 加载/空/错三态 + 批量选择）（规划见 [docs/ROADMAP.md](docs/ROADMAP.md)，写法约定见 [docs/CODE_STYLE.md](docs/CODE_STYLE.md)）
 
 | 阶段            | 状态   |
 | --------------- | ------ |
@@ -25,7 +25,7 @@
 | M1.7 导航布局   | ✅     |
 | M1.8 样板页     | ✅     |
 | M2 鉴权         | ✅     |
-| M3 表格底座     | 待开始 |
+| M3 表格底座     | ✅     |
 | M4 用户管理     | 待开始 |
 | M5 角色与菜单   | 待开始 |
 | M6 仪表盘与体验 | 待开始 |

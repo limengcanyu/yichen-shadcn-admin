@@ -52,3 +52,29 @@ export class ApiError extends Error {
 export function isUnauthorizedError(error: unknown): boolean {
   return error instanceof ApiError && error.status === 401
 }
+
+/** 排序列与方向，`id` 用列的唯一标识，接真实后端时在 `api/` 里映射成后端字段名 */
+export type SortDirection = 'asc' | 'desc'
+
+export interface SortState {
+  id: string
+  direction: SortDirection
+}
+
+/**
+ * 列表查询的通用参数。
+ * `page` 从 1 开始：接口、分页条、用户看到的文字全部 1 起算，
+ * 避免「0 起算的索引在展示时 +1」这种往返换算错误。
+ */
+export interface ListParams {
+  page: number
+  pageSize: number
+  keyword?: string
+  sort?: SortState | null
+}
+
+/** 列表响应：只回当前页数据 + 总数，前端不假设能拿到全量 */
+export interface ListResult<T> {
+  rows: T[]
+  total: number
+}

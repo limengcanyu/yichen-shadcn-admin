@@ -1,9 +1,10 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, screen } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import type { AuthUser } from '@/api/types'
 import { routes } from '@/app/router'
+import { renderWithProviders } from '@/test/render'
 import { useAuthStore } from '@/hooks/use-auth-store'
 import { useUiStore } from '@/hooks/use-ui-store'
 
@@ -17,7 +18,7 @@ const TEST_USER: AuthUser = {
 /** 用内存路由渲染指定地址，避免测试依赖真实的 history */
 function renderAt(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] })
-  render(<RouterProvider router={router} />)
+  renderWithProviders(<RouterProvider router={router} />)
   return router
 }
 

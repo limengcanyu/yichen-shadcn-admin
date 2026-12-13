@@ -1,14 +1,15 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { routes } from '@/app/router'
 import { useAuthStore } from '@/hooks/use-auth-store'
+import { renderWithProviders } from '@/test/render'
 
 function renderLogin() {
   const router = createMemoryRouter(routes, { initialEntries: ['/login'] })
-  render(<RouterProvider router={router} />)
+  renderWithProviders(<RouterProvider router={router} />)
   return router
 }
 
@@ -60,7 +61,7 @@ describe('登录页', () => {
     const router = createMemoryRouter(routes, {
       initialEntries: [{ pathname: '/login', state: { from: '/system/users' } }],
     })
-    render(<RouterProvider router={router} />)
+    renderWithProviders(<RouterProvider router={router} />)
 
     await user.type(screen.getByLabelText('账号'), 'admin')
     await user.type(screen.getByLabelText('密码'), 'admin123')

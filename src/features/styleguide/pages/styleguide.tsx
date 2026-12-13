@@ -1,3 +1,7 @@
+import type { ColumnDef } from '@tanstack/react-table'
+
+import { DataTable } from '@/components/common/data-table/data-table'
+import { DataTableColumnHeader } from '@/components/common/data-table/data-table-column-header'
 import { PageHeader } from '@/components/common/page-header'
 import { SectionCard } from '@/components/common/section-card'
 import { Surface } from '@/components/common/surface'
@@ -42,6 +46,44 @@ const shadows = [
   { token: 'shadow-sm', className: 'shadow-sm' },
   { token: 'shadow-md', className: 'shadow-md' },
   { token: 'shadow-lg', className: 'shadow-lg' },
+]
+
+interface DemoRow {
+  id: string
+  name: string
+  role: string
+  note: string
+}
+
+/** 表格示例数据：只为展示行高、hover、斑马线缺失（不用斑马线）与数字对齐 */
+const demoRows: DemoRow[] = [
+  { id: 'd1', name: '林山', role: '超级管理员', note: '2026-12-12 09:14' },
+  { id: 'd2', name: '陈默', role: '运营', note: '2026-12-12 08:02' },
+  { id: 'd3', name: '王砚', role: '只读', note: '2026-11-28 17:40' },
+]
+
+const demoColumns: ColumnDef<DemoRow, unknown>[] = [
+  {
+    id: 'name',
+    accessorKey: 'name',
+    meta: { label: '姓名' },
+    header: () => <DataTableColumnHeader title="姓名" columnId="name" sortable={false} />,
+    cell: ({ row }) => <span className="font-medium">{row.original.name}</span>,
+  },
+  {
+    id: 'role',
+    accessorKey: 'role',
+    meta: { label: '角色' },
+    header: () => <DataTableColumnHeader title="角色" columnId="role" sortable={false} />,
+    cell: ({ row }) => <span className="text-muted-foreground">{row.original.role}</span>,
+  },
+  {
+    id: 'note',
+    accessorKey: 'note',
+    meta: { label: '最近登录' },
+    header: () => <DataTableColumnHeader title="最近登录" columnId="note" sortable={false} />,
+    cell: ({ row }) => <span className="text-xs tabular-nums">{row.original.note}</span>,
+  },
 ]
 
 const spacings = [
@@ -153,6 +195,31 @@ export function StyleguidePage() {
             <Badge variant="outline">描边</Badge>
             <Badge variant="destructive">危险</Badge>
           </div>
+        </SectionCard>
+
+        <SectionCard
+          title="表格"
+          description="实底容器、行间 1px 分隔、hover 用 muted/50；不使用斑马线，数字列加 tabular-nums。完整能力见「用户管理」"
+        >
+          {/* 示例表格关掉外层阴影，避免和 SectionCard 的卡片层级打架 */}
+          <DataTable<DemoRow>
+            columns={demoColumns}
+            data={demoRows}
+            total={demoRows.length}
+            page={1}
+            pageSize={20}
+            sorting={null}
+            onPageChange={() => {}}
+            onPageSizeChange={() => {}}
+            getRowId={(row) => row.id}
+            minWidth="520px"
+            className="shadow-none"
+          />
+          <ul className="mt-3 space-y-1.5 text-xs text-muted-foreground">
+            <li>· 分页、排序、筛选一律走接口参数，组件不接管数据</li>
+            <li>· 三态：骨架屏只在首次加载出现，翻页只降透明度，失败给重试</li>
+            <li>· 可排序列的表头是三态按钮（升 → 降 → 取消），并带 aria-sort</li>
+          </ul>
         </SectionCard>
 
         <SectionCard title="间距与栅格" description="4px 基准，常用档位只有这四档">
