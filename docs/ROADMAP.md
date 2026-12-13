@@ -37,7 +37,7 @@
 | 服务端状态 | TanStack Query 5                                                               | 缓存、失效、重试统一收口，换真实后端也不用改页面           |
 | 客户端状态 | Zustand（+ persist）                                                           | 只放会话、主题、侧边栏折叠等轻状态                         |
 | 表单       | react-hook-form + zod                                                          | schema 同时产出类型与校验                                  |
-| 表格       | TanStack Table 8（封装为 `DataTable`）                                         | 列定义声明式，服务端分页为主                               |
+| 表格       | TanStack Table 9（封装为 `DataTable`）                                         | 显式 feature，列定义声明式，服务端分页为主                 |
 | 图表       | Recharts（shadcn Chart）                                                       | 只为仪表盘服务，不引重库                                   |
 | 图标       | lucide-react                                                                   | shadcn 默认体系                                            |
 | Mock       | 内存数据源 + 模拟延迟/失败                                                     | 不引 MSW，少一个 service worker 依赖，也方便使用者整体删除 |
@@ -183,7 +183,7 @@ yichen-shadcn-admin/
 待做：
 
 5. ~~M8.4：键盘焦点全量验收、组件测试补全、375/390 宽全页无横向滚动~~ ✅ 见 `docs/design/M8-tabs.md`
-6. `@tanstack/react-table` 8 → 9：评估完成。v9 需显式 `features`，迁移面 10 个文件；已在 `spike/react-table-v9` 用 266 单测 + 20 E2E 验证，未合入 main，待 v0.2 单独开 PR。见 `docs/design/v0.2-react-table-v9.md`
+6. ~~`@tanstack/react-table` 8 → 9：升级完成。v9 显式 `features`，迁移面 10 个文件；266 单测 + 20 E2E 通过，首屏无回退~~ ✅ 见 `docs/design/v0.2-react-table-v9.md`
 7. ~~打首个 tag（`v0.1.0`）并补 release notes~~ ✅
 8. ~~回归门禁：`pnpm verify`；Playwright 浏览器回归（登录、375/390 溢出、弹层焦点）~~ ✅ 见 `docs/design/E2E-regression.md`
 9. ~~可访问性自动扫描：axe WCAG 2.1 A/AA 进 Playwright 与 CI~~ ✅ 见 `docs/design/M10-axe-a11y.md`

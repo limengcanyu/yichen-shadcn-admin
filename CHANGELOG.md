@@ -16,6 +16,10 @@
 - 浏览器回归：Playwright + Chromium，覆盖登录/刷新/退出、375/390 × 两种导航 × 明暗 × 6 路由的 48 组横向溢出矩阵、命令面板/设置抽屉/移动导航的焦点归还；CI 新增独立 `e2e` job
 - 工程门禁：新增 `pnpm verify`，一条命令串起格式、lint、类型、覆盖率与构建
 
+### Changed
+
+- 表格依赖升级：`@tanstack/react-table` 8.21.3 → 9.3.1，改用 `useTable` + 显式 `tableFeatures`；新增 `DataTableColumnDef` 统一列类型，移除全局 `ColumnMeta` 声明合并；首屏 gzip 186.81 kB，与 v8 基本持平
+
 ## [0.1.0] - 2026-12-13
 
 首个可运行版本：一套不绑定后端的 React 管理后台骨架。

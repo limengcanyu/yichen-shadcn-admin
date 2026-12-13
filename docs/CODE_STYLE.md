@@ -152,6 +152,7 @@ type: feat | fix | refactor | docs | test | chore | style | perf
 - 表格单元格 14px，表头 14px 中等字重，不使用大写转换
 - 分页默认每页 10 条（`DEFAULT_PAGE_SIZE`），一屏能看到全部行与分页条；需要更大页容量时由用户切档，不改默认值
 - 列数 ≥ 5 或含操作列时，操作列必须固定右侧：列定义写 `meta: { sticky: 'right' }`，不要手写 `sticky` 类；固定列的背景由 DataTable 给，页面不要再叠背景
+- 列定义统一从 `@/components/common/data-table/table-features` 引 `DataTableColumnDef<T>`，不要直接从 `@tanstack/react-table` 引 `ColumnDef`；新增列固定、列宽拖拽等能力前，先在 `table-features.ts` 注册对应 feature
 - 行高由外观密度统一放大/缩小，页面里不允许给 `td` 单独加 padding
 - 页面上只允许一个 `h1`，由 `PageHeader` 输出；卡片标题用 `text-base`，不抢层级
 - 长文本必须 `truncate` 或 `line-clamp-*`，不允许撑破容器
