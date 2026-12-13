@@ -180,5 +180,5 @@ yichen-shadcn-admin/
 待做：
 
 5. `@tanstack/react-table` 8 → 9：已评估，v9 换成 `AppTable`/`useAppTable` 的新 API，不是 drop-in，暂留 v8，排到 v0.2
-6. 可选：可访问性自动扫描接进 CI（跑得起 Lighthouse/axe 的环境）
+6. 暂缓到 v0.2 之后：可访问性自动扫描（axe / Lighthouse CI）。会增加 CI 3–5 分钟并依赖浏览器环境，等页面结构稳定再接；当前靠组件测试 + `docs/A11Y.md` 自查清单兜底
 7. 打首个 tag（`v0.1.0`）并补 release notes
