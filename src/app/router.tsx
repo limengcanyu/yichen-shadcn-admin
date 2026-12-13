@@ -1,18 +1,20 @@
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
 
+import { LazyPage } from '@/app/lazy-page'
+import {
+  LoginPage,
+  MenuListPage,
+  OverviewPage,
+  RoleListPage,
+  StyleguidePage,
+  UserListPage,
+} from '@/app/lazy-pages'
 import type { RouteHandle } from '@/app/route-handle'
 import { RouteErrorBoundary } from '@/app/error-boundary'
 import { RequireAuth } from '@/app/require-auth'
 import { ErrorPage } from '@/components/common/error-page'
 import { RequirePermission } from '@/components/common/require-permission'
 import { AppShell } from '@/components/layout/app-shell'
-import { LoginPage } from '@/features/auth/pages/login'
-import { OverviewPage } from '@/features/dashboard/pages/overview'
-import { StyleguidePage } from '@/features/styleguide/pages/styleguide'
-import { MenuListPage } from '@/features/system/menus/pages/menu-list'
-import { RoleListPage } from '@/features/system/roles/pages/role-list'
-import { UserListPage } from '@/features/system/users/pages/user-list'
-
 /**
  * 路由表。
  * 约定：
@@ -24,7 +26,11 @@ import { UserListPage } from '@/features/system/users/pages/user-list'
 export const routes: RouteObject[] = [
   {
     path: '/login',
-    element: <LoginPage />,
+    element: (
+      <LazyPage>
+        <LoginPage />
+      </LazyPage>
+    ),
     handle: { title: '登录' } satisfies RouteHandle,
   },
   {
@@ -41,7 +47,9 @@ export const routes: RouteObject[] = [
         index: true,
         element: (
           <RequirePermission path="/">
-            <OverviewPage />
+            <LazyPage>
+              <OverviewPage />
+            </LazyPage>
           </RequirePermission>
         ),
         handle: { title: '工作台' } satisfies RouteHandle,
@@ -50,7 +58,9 @@ export const routes: RouteObject[] = [
         path: 'styleguide',
         element: (
           <RequirePermission path="/styleguide">
-            <StyleguidePage />
+            <LazyPage>
+              <StyleguidePage />
+            </LazyPage>
           </RequirePermission>
         ),
         handle: { title: '样式指南' } satisfies RouteHandle,
@@ -65,7 +75,9 @@ export const routes: RouteObject[] = [
             path: 'users',
             element: (
               <RequirePermission path="/system/users">
-                <UserListPage />
+                <LazyPage>
+                  <UserListPage />
+                </LazyPage>
               </RequirePermission>
             ),
             handle: { title: '用户管理' } satisfies RouteHandle,
@@ -74,7 +86,9 @@ export const routes: RouteObject[] = [
             path: 'roles',
             element: (
               <RequirePermission path="/system/roles">
-                <RoleListPage />
+                <LazyPage>
+                  <RoleListPage />
+                </LazyPage>
               </RequirePermission>
             ),
             handle: { title: '角色管理' } satisfies RouteHandle,
@@ -83,7 +97,9 @@ export const routes: RouteObject[] = [
             path: 'menus',
             element: (
               <RequirePermission path="/system/menus">
-                <MenuListPage />
+                <LazyPage>
+                  <MenuListPage />
+                </LazyPage>
               </RequirePermission>
             ),
             handle: { title: '菜单管理' } satisfies RouteHandle,
