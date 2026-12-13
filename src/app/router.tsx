@@ -15,6 +15,7 @@ import { RequireAuth } from '@/app/require-auth'
 import { ErrorPage } from '@/components/common/error-page'
 import { RequirePermission } from '@/components/common/require-permission'
 import { AppShell } from '@/components/layout/app-shell'
+import { toBasename } from '@/lib/base-path'
 /**
  * 路由表。
  * 约定：
@@ -120,4 +121,7 @@ export const routes: RouteObject[] = [
   },
 ]
 
-export const router = createBrowserRouter(routes)
+// 子路径部署（如 GitHub Pages 的 /repo/）时，路由需要同样的 basename
+export const router = createBrowserRouter(routes, {
+  basename: toBasename(import.meta.env.BASE_URL),
+})
