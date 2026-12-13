@@ -24,5 +24,5 @@ interface SurfaceProps extends ComponentProps<'div'> {
  * 材质是全局约定，散落在页面里就无法统一调整，也没法做降级。
  */
 export function Surface({ variant = 'solid', className, ...props }: SurfaceProps) {
-  return <div className={cn(variants[variant], className)} {...props} />
+  return <div className={cn('min-w-0', variants[variant], className)} {...props} />
 }

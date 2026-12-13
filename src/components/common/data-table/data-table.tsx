@@ -249,7 +249,15 @@ export function DataTable<TData extends RowData>({
     }
 
     return (
-      <div className={cn('overflow-x-auto transition-opacity', isFetching && 'opacity-60')}>
+      <div
+        role="region"
+        aria-label="数据表格，可横向滚动"
+        tabIndex={0}
+        className={cn(
+          'overflow-x-auto rounded-sm transition-opacity focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+          isFetching && 'opacity-60',
+        )}
+      >
         <table className="w-full text-sm" style={{ minWidth }}>
           <thead>
             <tr className="border-b text-left">

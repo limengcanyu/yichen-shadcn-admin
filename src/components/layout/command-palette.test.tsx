@@ -86,6 +86,30 @@ describe('命令面板', () => {
     expect(screen.getByText('没有匹配的命令')).toBeInTheDocument()
   })
 
+  it('关闭后焦点回到打开它的搜索按钮', async () => {
+    signIn('r_super')
+    const userEventInstance = userEvent.setup()
+
+    const router = createMemoryRouter(
+      [
+        {
+          element: <AppShell />,
+          children: [{ index: true, element: <p>首页内容</p> }],
+        },
+      ],
+      { initialEntries: ['/'] },
+    )
+    renderWithProviders(<RouterProvider router={router} />)
+
+    const trigger = await screen.findByRole('button', { name: '搜索页面或命令（⌘K）' })
+    await userEventInstance.click(trigger)
+    expect(await screen.findByRole('dialog')).toBeInTheDocument()
+
+    await userEventInstance.keyboard('{Escape}')
+
+    await waitFor(() => expect(trigger).toHaveFocus())
+  })
+
   it('⌘K 能打开面板，再按一次关闭', async () => {
     signIn('r_super')
 

@@ -1,4 +1,4 @@
-import { cleanup, screen } from '@testing-library/react'
+import { cleanup, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -104,6 +104,20 @@ describe('顶栏工具组', () => {
 
     expect(screen.getByRole('button', { name: '通知' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: '全部已读' })).toBeDisabled()
+  })
+
+  it('关闭外观抽屉后焦点回到设置按钮', async () => {
+    mockNarrowViewport(false)
+    const user = userEvent.setup()
+
+    renderTools()
+    const trigger = screen.getByRole('button', { name: '外观与布局设置' })
+    await user.click(trigger)
+    expect(await screen.findByRole('dialog')).toHaveTextContent('外观与布局')
+
+    await user.keyboard('{Escape}')
+
+    await waitFor(() => expect(trigger).toHaveFocus())
   })
 
   it('窄屏收进「更多」，仍能从菜单打开外观设置', async () => {

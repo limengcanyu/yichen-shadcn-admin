@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Outlet, useLocation } from 'react-router'
 
 import { Breadcrumbs } from '@/components/layout/breadcrumbs'
@@ -28,6 +28,7 @@ export function AppShell() {
   const isTop = navLayout === 'top'
 
   const [commandOpen, setCommandOpen] = useState(false)
+  const commandReturnFocusRef = useRef<HTMLElement | null>(null)
   const { pathname } = useLocation()
   const tabs = useTabsStore((state) => state.tabs)
   // 刷新页签时 version 加一，换 key 让内容区重新挂载并取数
@@ -46,17 +47,30 @@ export function AppShell() {
     tabPathsRef.current = paths
   }, [tabs])
 
+  const openCommand = useCallback((trigger?: HTMLElement) => {
+    const active = trigger ?? document.activeElement
+    if (active instanceof HTMLElement && active !== document.body) {
+      commandReturnFocusRef.current = active
+    }
+    setCommandOpen(true)
+  }, [])
+
+  const toggleCommand = useCallback(() => {
+    if (commandOpen) setCommandOpen(false)
+    else openCommand()
+  }, [commandOpen, openCommand])
+
   // ⌘K / Ctrl+K：在输入框里也不拦（浏览器自身没有占用这个组合）
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key.toLowerCase() !== 'k' || !(event.metaKey || event.ctrlKey)) return
       event.preventDefault()
-      setCommandOpen((previous) => !previous)
+      toggleCommand()
     }
 
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [])
+  }, [toggleCommand])
 
   // 记「最近访问」给命令面板用；只记壳层下的页面，登录页不在壳里
   useEffect(() => {
@@ -77,7 +91,7 @@ export function AppShell() {
         {!isTop && <Sidebar />}
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <Header onOpenCommand={() => setCommandOpen(true)} />
+          <Header onOpenCommand={openCommand} />
           <TabsBar />
 
           {/* min-w-0 让内部表格可以横向滚动，而不是把整个布局撑破 */}
@@ -94,8 +108,12 @@ export function AppShell() {
           </main>
         </div>
 
-        {/* 关闭即卸载：搜索词与高亮天然重置，不会把上次的过滤条件带到下一次打开 */}
-        {commandOpen && <CommandPalette open onOpenChange={setCommandOpen} />}
+        {/* 常驻挂载：关闭时才能把焦点还给触发按钮，搜索词在面板内部重置 */}
+        <CommandPalette
+          open={commandOpen}
+          onOpenChange={setCommandOpen}
+          returnFocusRef={commandReturnFocusRef}
+        />
       </div>
     </TooltipProvider>
   )

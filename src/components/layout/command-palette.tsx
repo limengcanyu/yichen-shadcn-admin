@@ -1,5 +1,5 @@
 import { LogOut, Monitor, Moon, Palette, Rows3, Search, Sun, type LucideIcon } from 'lucide-react'
-import { useCallback, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { useCallback, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from 'react'
 import { useNavigate } from 'react-router'
 
 import { logout } from '@/api/auth'
@@ -9,6 +9,7 @@ import { useAppearanceStore } from '@/hooks/use-appearance-store'
 import { useAuthStore } from '@/hooks/use-auth-store'
 import { useNavGroups } from '@/hooks/use-nav-menus'
 import { ACCENT_OPTIONS, DENSITY_OPTIONS } from '@/lib/appearance'
+import { restoreFocusOnClose } from '@/lib/focus'
 import { readRecentPages } from '@/lib/recent-pages'
 import type { ThemeMode } from '@/lib/theme'
 import { cn } from '@/lib/utils'
@@ -32,6 +33,8 @@ interface Command {
 interface CommandPaletteProps {
   open: boolean
   onOpenChange: (open: boolean) => void
+  /** 关闭后焦点回到哪：受控弹层没有 Trigger，需要调用方记下打开它的按钮 */
+  returnFocusRef?: RefObject<HTMLElement | null>
 }
 
 /**
@@ -43,7 +46,7 @@ interface CommandPaletteProps {
  * 页面列表来自 `useNavGroups()`，也就是当前账号的菜单——没有权限的页面
  * 不会出现在面板里，跳过去也只会看到 403。
  */
-export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
+export function CommandPalette({ open, onOpenChange, returnFocusRef }: CommandPaletteProps) {
   const navigate = useNavigate()
   const { groups, isPending } = useNavGroups()
   const setMode = useAppearanceStore((state) => state.setMode)
@@ -56,9 +59,21 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   const optionRefs = useRef(new Map<string, HTMLButtonElement>())
 
+  const handleOpenChange = useCallback(
+    (next: boolean) => {
+      // 壳层让面板常驻（关闭后才能把焦点还给触发按钮），搜索词要在关闭时手动清掉
+      if (!next) {
+        setQuery('')
+        setActiveIndex(0)
+      }
+      onOpenChange(next)
+    },
+    [onOpenChange],
+  )
+
   const close = useCallback(() => {
-    onOpenChange(false)
-  }, [onOpenChange])
+    handleOpenChange(false)
+  }, [handleOpenChange])
 
   const pageCommands = useMemo<Command[]>(
     () =>
@@ -209,7 +224,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
         showCloseButton={false}
         className="gap-0 p-0"
@@ -217,6 +232,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
           event.preventDefault()
           inputRef.current?.focus()
         }}
+        onCloseAutoFocus={(event) => restoreFocusOnClose(event, returnFocusRef)}
       >
         <DialogTitle className="sr-only">命令面板</DialogTitle>
         <DialogDescription className="sr-only">

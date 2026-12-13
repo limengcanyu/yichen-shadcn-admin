@@ -1,5 +1,5 @@
 import { Check, RotateCcw, Settings, X } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type RefObject } from 'react'
 
 import { Button } from '@/components/ui/button'
 import {
@@ -15,6 +15,7 @@ import { useAppearanceStore } from '@/hooks/use-appearance-store'
 import { useUiStore } from '@/hooks/use-ui-store'
 import type { AccentName, Density } from '@/lib/appearance'
 import { ACCENT_OPTIONS, DENSITY_OPTIONS, DEFAULT_ACCENT, DEFAULT_DENSITY } from '@/lib/appearance'
+import { restoreFocusOnClose } from '@/lib/focus'
 import type { NavLayout } from '@/lib/nav-layout'
 import { DEFAULT_NAV_LAYOUT, NAV_LAYOUT_OPTIONS } from '@/lib/nav-layout'
 import type { ThemeMode } from '@/lib/theme'
@@ -80,9 +81,15 @@ interface SettingsDrawerProps {
   /** 受控打开：顶栏工具组要在「更多」菜单里打开同一个抽屉 */
   open?: boolean
   onOpenChange?: (open: boolean) => void
+  /** 受控打开时没有 Trigger，关闭后由调用方指定焦点落点 */
+  returnFocusRef?: RefObject<HTMLElement | null>
 }
 
-export function SettingsDrawer({ open: controlledOpen, onOpenChange }: SettingsDrawerProps = {}) {
+export function SettingsDrawer({
+  open: controlledOpen,
+  onOpenChange,
+  returnFocusRef,
+}: SettingsDrawerProps = {}) {
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false)
   const open = controlledOpen ?? uncontrolledOpen
   const setOpen = onOpenChange ?? setUncontrolledOpen
@@ -114,7 +121,12 @@ export function SettingsDrawer({ open: controlledOpen, onOpenChange }: SettingsD
         </SheetTrigger>
       )}
 
-      <SheetContent side="right" showCloseButton={false} className="w-80 gap-0 p-0 sm:max-w-sm">
+      <SheetContent
+        side="right"
+        showCloseButton={false}
+        className="w-80 gap-0 p-0 sm:max-w-sm"
+        onCloseAutoFocus={(event) => restoreFocusOnClose(event, returnFocusRef)}
+      >
         <SheetHeader className="border-b px-4 py-3 pr-12">
           <SheetTitle className="text-base">外观与布局</SheetTitle>
           <SheetDescription className="text-xs">改动即时生效，只保存在本机浏览器</SheetDescription>
@@ -125,7 +137,7 @@ export function SettingsDrawer({ open: controlledOpen, onOpenChange }: SettingsD
           <Button
             variant="ghost"
             size="icon-sm"
-            className="absolute top-3 right-3"
+            className="absolute top-3 right-3 focus:outline-2 focus:outline-offset-2 focus:outline-ring focus:outline-solid"
             aria-label="关闭设置"
           >
             <X className="size-4" aria-hidden="true" />

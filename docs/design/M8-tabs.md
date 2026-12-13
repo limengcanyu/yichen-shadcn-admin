@@ -108,6 +108,16 @@ interface TabsState {
 
 > 为什么不做 keep-alive：要缓存 React 组件树，就得让所有页签同时挂在 DOM 里、用 `display:none` 切换，路由上下文、`useLocation`、定时器、ResizeObserver 都会变成「后台仍在跑」；表格页还会常驻几十行 DOM。收益是保留未提交的表单草稿，代价是内存和一类难查的 bug，不划算。
 
+## 6.1 键盘与窄屏收尾（M8.4，已完成）
+
+**375 / 390 全页无横向滚动**：根因不在全局，而是网格项默认 `min-width: auto` 不允许收缩——工作台趋势图 SVG 的初始宽度把卡片撑到 682px。`Surface` 根节点统一补 `min-w-0`，趋势图外层补 `w-full min-w-0`。验收矩阵覆盖 2 个宽度 × 侧边/顶部 2 种导航 × 明暗 2 种主题 × 6 个路由，共 48 次测量，`scrollWidth - innerWidth` 全部为 0。
+
+**表格键盘滚动**：`DataTable` 的 `overflow-x-auto` 容器补 `role="region"`、`aria-label="数据表格，可横向滚动"`、`tabIndex={0}` 和焦点环。窄屏用 Tab 进入表格后，方向键可横向查看右侧固定操作列。
+
+**弹层焦点归还**：命令面板、设置抽屉、移动端导航都是受控打开、没有 Radix `Trigger`，关闭后焦点会落到 `body`。新增 `restoreFocusOnClose`，由调用方记录打开它的按钮，在 `onCloseAutoFocus` 里归还焦点；命令面板改为常驻挂载（关闭后才能执行焦点还原），搜索词在关闭时清空。移动端导航关闭后回到顶部菜单按钮，命令面板回到搜索按钮，设置抽屉回到设置按钮。
+
+**组件测试补全**：新增 `top-nav.test.tsx`（权限过滤、`aria-current`）、`user-menu.test.tsx`（账号展示、退出清会话）、`sidebar-sheet.test.tsx`（焦点归还）、`data-table.test.tsx` 的横向滚动区聚焦用例；命令面板与设置抽屉补「关闭后焦点回到触发按钮」断言。测试总数 48 个文件 / 265 例。
+
 ## 7. 文件与改动面
 
 | 文件                                            | 改动                                                         |

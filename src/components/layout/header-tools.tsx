@@ -1,5 +1,5 @@
 import { Ellipsis, Maximize, Minimize, Search, Settings } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 import { FullscreenToggle } from '@/components/layout/fullscreen-toggle'
 import { NotificationsMenu } from '@/components/layout/notifications-menu'
@@ -18,7 +18,7 @@ import { useMediaQuery } from '@/hooks/use-media-query'
 import { useFullscreen } from '@/hooks/use-fullscreen'
 
 interface HeaderToolsProps {
-  onOpenCommand: () => void
+  onOpenCommand: (trigger?: HTMLElement) => void
 }
 
 /**
@@ -30,6 +30,8 @@ interface HeaderToolsProps {
 export function HeaderTools({ onOpenCommand }: HeaderToolsProps) {
   const isNarrow = useMediaQuery('(max-width: 1023px)')
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const moreButtonRef = useRef<HTMLButtonElement>(null)
+  const settingsReturnFocusRef = useRef<HTMLElement | null>(null)
   const { supported: fullscreenSupported, isFullscreen, toggle: toggleFullscreen } = useFullscreen()
 
   return (
@@ -38,12 +40,12 @@ export function HeaderTools({ onOpenCommand }: HeaderToolsProps) {
         <>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" aria-label="更多工具">
+              <Button ref={moreButtonRef} variant="ghost" size="icon" aria-label="更多工具">
                 <Ellipsis className="size-4" aria-hidden="true" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48">
-              <DropdownMenuItem onSelect={onOpenCommand}>
+              <DropdownMenuItem onSelect={() => onOpenCommand(moreButtonRef.current ?? undefined)}>
                 <Search className="size-4" aria-hidden="true" />
                 搜索页面
                 <DropdownMenuShortcut>⌘K</DropdownMenuShortcut>
@@ -58,7 +60,12 @@ export function HeaderTools({ onOpenCommand }: HeaderToolsProps) {
                   {isFullscreen ? '退出全屏' : '进入全屏'}
                 </DropdownMenuItem>
               )}
-              <DropdownMenuItem onSelect={() => setSettingsOpen(true)}>
+              <DropdownMenuItem
+                onSelect={() => {
+                  settingsReturnFocusRef.current = moreButtonRef.current
+                  setSettingsOpen(true)
+                }}
+              >
                 <Settings className="size-4" aria-hidden="true" />
                 外观与布局
               </DropdownMenuItem>
@@ -75,7 +82,7 @@ export function HeaderTools({ onOpenCommand }: HeaderToolsProps) {
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={onOpenCommand}
+                onClick={(event) => onOpenCommand(event.currentTarget)}
                 aria-label="搜索页面或命令（⌘K）"
                 className="gap-2 text-muted-foreground"
               >
@@ -98,7 +105,10 @@ export function HeaderTools({ onOpenCommand }: HeaderToolsProps) {
                 variant="ghost"
                 size="icon"
                 aria-label="外观与布局设置"
-                onClick={() => setSettingsOpen(true)}
+                onClick={(event) => {
+                  settingsReturnFocusRef.current = event.currentTarget
+                  setSettingsOpen(true)
+                }}
               >
                 <Settings className="size-4" aria-hidden="true" />
               </Button>
@@ -110,7 +120,11 @@ export function HeaderTools({ onOpenCommand }: HeaderToolsProps) {
         </>
       )}
 
-      <SettingsDrawer open={settingsOpen} onOpenChange={setSettingsOpen} />
+      <SettingsDrawer
+        open={settingsOpen}
+        onOpenChange={setSettingsOpen}
+        returnFocusRef={settingsReturnFocusRef}
+      />
     </div>
   )
 }

@@ -67,7 +67,7 @@ export function TrendChart({ points, className }: TrendChartProps) {
   const labelStep = points.length <= 7 ? 1 : Math.ceil(points.length / 6)
 
   return (
-    <div className={cn('w-full', className)}>
+    <div className={cn('w-full min-w-0', className)}>
       <div ref={containerRef} className="relative w-full" style={{ height: HEIGHT + 16 }}>
         <svg
           role="img"
