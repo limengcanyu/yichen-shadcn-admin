@@ -135,6 +135,8 @@
   }
   html {
     @apply font-sans;
+    /* 吸顶栏 3.5rem + 页签条 2.25rem + 0.75rem 余量：键盘滚动时焦点不钻到栏下面 */
+    scroll-padding-top: 6.5rem;
   }
 }
 

@@ -263,12 +263,7 @@ export function CommandPalette({ open, onOpenChange, returnFocusRef }: CommandPa
           </kbd>
         </div>
 
-        <div
-          id="command-list"
-          role="listbox"
-          aria-label="命令列表"
-          className="max-h-[min(60vh,26rem)] overflow-y-auto p-2"
-        >
+        <div className="max-h-[min(60vh,26rem)] overflow-y-auto p-2">
           {isPending && (
             <p role="status" className="px-3 py-6 text-center text-sm text-muted-foreground">
               正在加载菜单…
@@ -279,50 +274,60 @@ export function CommandPalette({ open, onOpenChange, returnFocusRef }: CommandPa
             <p className="px-3 py-8 text-center text-sm text-muted-foreground">没有匹配的命令</p>
           )}
 
-          {grouped.map((group) => (
-            <div key={group.label} className="mb-1 last:mb-0">
-              <p className="px-2 pt-2 pb-1 text-xs font-medium tracking-wide text-muted-foreground">
-                {group.label}
-              </p>
-              <ul>
-                {group.items.map(({ command, index }) => {
-                  const Icon = command.icon
-                  const isActive = index === safeIndex
+          <div id="command-list" role="listbox" aria-label="命令列表">
+            {grouped.map((group) => (
+              <div
+                key={group.label}
+                role="group"
+                aria-label={group.label}
+                className="mb-1 last:mb-0"
+              >
+                <p
+                  aria-hidden="true"
+                  className="px-2 pt-2 pb-1 text-xs font-medium tracking-wide text-muted-foreground"
+                >
+                  {group.label}
+                </p>
+                <ul role="presentation">
+                  {group.items.map(({ command, index }) => {
+                    const Icon = command.icon
+                    const isActive = index === safeIndex
 
-                  return (
-                    <li key={command.id}>
-                      <button
-                        type="button"
-                        id={`command-option-${command.id}`}
-                        role="option"
-                        aria-selected={isActive}
-                        ref={(node) => {
-                          if (node) optionRefs.current.set(command.id, node)
-                          else optionRefs.current.delete(command.id)
-                        }}
-                        onMouseEnter={() => setActiveIndex(index)}
-                        onClick={() => command.run()}
-                        className={cn(
-                          'flex w-full items-center gap-2.5 rounded-md px-2 py-2 text-left text-sm transition-colors',
-                          isActive
-                            ? 'bg-[var(--nav-active-bg)] text-[var(--nav-active-fg)]'
-                            : 'text-foreground/80 hover:bg-muted',
-                        )}
-                      >
-                        <Icon className="size-4 shrink-0 opacity-80" aria-hidden="true" />
-                        <span className="min-w-0 flex-1 truncate">{command.title}</span>
-                        {command.hint && (
-                          <span className="shrink-0 text-xs text-muted-foreground">
-                            {command.hint}
-                          </span>
-                        )}
-                      </button>
-                    </li>
-                  )
-                })}
-              </ul>
-            </div>
-          ))}
+                    return (
+                      <li key={command.id} role="presentation">
+                        <button
+                          type="button"
+                          id={`command-option-${command.id}`}
+                          role="option"
+                          aria-selected={isActive}
+                          ref={(node) => {
+                            if (node) optionRefs.current.set(command.id, node)
+                            else optionRefs.current.delete(command.id)
+                          }}
+                          onMouseEnter={() => setActiveIndex(index)}
+                          onClick={() => command.run()}
+                          className={cn(
+                            'flex w-full items-center gap-2.5 rounded-md px-2 py-2 text-left text-sm transition-colors',
+                            isActive
+                              ? 'bg-[var(--nav-active-bg)] text-[var(--nav-active-fg)]'
+                              : 'text-foreground/80 hover:bg-muted',
+                          )}
+                        >
+                          <Icon className="size-4 shrink-0 opacity-80" aria-hidden="true" />
+                          <span className="min-w-0 flex-1 truncate">{command.title}</span>
+                          {command.hint && (
+                            <span className="shrink-0 text-xs text-muted-foreground">
+                              {command.hint}
+                            </span>
+                          )}
+                        </button>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </div>
+            ))}
+          </div>
         </div>
 
         <div className="flex items-center gap-3 border-t border-border/60 px-3 py-2 text-[11px] text-muted-foreground">

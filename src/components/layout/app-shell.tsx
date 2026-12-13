@@ -79,7 +79,7 @@ export function AppShell() {
 
   return (
     <TooltipProvider delayDuration={200}>
-      <div className="relative flex min-h-svh">
+      <div className="relative flex min-h-svh" inert={commandOpen ? true : undefined}>
         {/* 键盘用户第一下 Tab 就能跳过整排导航，直接进内容区 */}
         <a
           href="#main-content"

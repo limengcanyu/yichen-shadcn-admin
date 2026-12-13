@@ -15,10 +15,15 @@
 - 目标尺寸（M10.1）：补 WCAG 2.2 `target-size`；页签关闭按钮从 16×16 扩大到 24×24，axe 13 个快照同时覆盖 2.1 与 2.2
 - 浏览器回归：Playwright + Chromium，覆盖登录/刷新/退出、375/390 × 两种导航 × 明暗 × 6 路由的 48 组横向溢出矩阵、命令面板/设置抽屉/移动导航的焦点归还；CI 新增独立 `e2e` job
 - 工程门禁：新增 `pnpm verify`，一条命令串起格式、lint、类型、覆盖率与构建
+- WCAG 2.2 收口（M11）：根滚动容器加 `scroll-padding-top`，键盘前后遍历时焦点不再被吸顶栏遮挡；命令面板修正 `listbox` 语义并在打开时让背景 `inert`，用户菜单改非模态；axe 快照从 13 扩到 16，覆盖命令面板/通知/用户菜单
 
 ### Changed
 
 - 表格依赖升级：`@tanstack/react-table` 8.21.3 → 9.3.1，改用 `useTable` + 显式 `tableFeatures`；新增 `DataTableColumnDef` 统一列类型，移除全局 `ColumnMeta` 声明合并；首屏 gzip 186.81 kB，与 v8 基本持平
+
+### Fixed
+
+- 命令面板的 `role="listbox"` 直接包 `<ul>`，触发 axe `aria-required-children` / `aria-required-parent`；改为 `group` / `option` 结构，并修复用户菜单打开时背景 `aria-hidden` 仍含可聚焦元素的问题
 
 ## [0.1.0] - 2026-12-13
 

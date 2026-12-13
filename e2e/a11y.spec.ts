@@ -101,3 +101,30 @@ test('设置抽屉 dark', async ({ page }) => {
   await waitForTheme(page, 'dark')
   await scan(page, 'settings-drawer-dark')
 })
+
+test.describe('顶栏弹层', () => {
+  test.beforeEach(async ({ page }) => {
+    await seedSession(page)
+    await seedPreferences(page, { mode: 'dark', navLayout: 'sidebar' })
+    await gotoApp(page, '/')
+    await waitForTheme(page, 'dark')
+  })
+
+  test('命令面板 dark', async ({ page }) => {
+    await page.getByRole('button', { name: '搜索 ⌘K' }).click()
+    await expect(page.getByRole('dialog', { name: '命令面板' })).toBeVisible()
+    await scan(page, 'command-palette-dark')
+  })
+
+  test('通知面板 dark', async ({ page }) => {
+    await page.getByRole('button', { name: /通知/ }).click()
+    await expect(page.getByText('全部已读')).toBeVisible()
+    await scan(page, 'notifications-dark')
+  })
+
+  test('用户菜单 dark', async ({ page }) => {
+    await page.getByRole('button', { name: '用户菜单' }).click()
+    await expect(page.getByRole('menuitem', { name: /退出登录/ })).toBeVisible()
+    await scan(page, 'user-menu-dark')
+  })
+})
