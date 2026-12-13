@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useId, useLayoutEffect, useRef, useState } from 'react'
 
 import type { TrendPoint } from '@/api/metrics'
 import { cn } from '@/lib/utils'
@@ -23,11 +23,16 @@ interface TrendChartProps {
 export function TrendChart({ points, className }: TrendChartProps) {
   const gradientId = useId()
   const containerRef = useRef<HTMLDivElement>(null)
-  const [width, setWidth] = useState(640)
+  // 初始宽度不用 640：首帧就画 640 宽会把窄屏页面撑出横向滚动，
+  // 等 ResizeObserver 回调又晚一帧。先渲染空占位，layout effect 里同步量一次。
+  const [width, setWidth] = useState(0)
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const element = containerRef.current
     if (!element) return
+
+    const measure = () => setWidth(Math.max(element.getBoundingClientRect().width, 240))
+    measure()
 
     const observer = new ResizeObserver((entries) => {
       const entry = entries[0]
@@ -41,6 +46,15 @@ export function TrendChart({ points, className }: TrendChartProps) {
 
   if (points.length === 0) {
     return <p className="py-16 text-center text-sm text-muted-foreground">这段时间没有数据</p>
+  }
+
+  // 首帧占位：保持高度，避免量宽度前先画出 640 宽的 SVG
+  if (width === 0) {
+    return (
+      <div className={cn('w-full min-w-0', className)}>
+        <div ref={containerRef} className="relative w-full" style={{ height: HEIGHT + 16 }} />
+      </div>
+    )
   }
 
   const values = points.map((point) => point.value)
