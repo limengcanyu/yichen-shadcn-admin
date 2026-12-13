@@ -1,11 +1,14 @@
-import { Outlet } from 'react-router'
+import { useEffect, useState } from 'react'
+import { Outlet, useLocation } from 'react-router'
 
 import { Breadcrumbs } from '@/components/layout/breadcrumbs'
+import { CommandPalette } from '@/components/layout/command-palette'
 import { Header } from '@/components/layout/header'
 import { Sidebar } from '@/components/layout/sidebar'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { useAppearanceSync } from '@/hooks/use-appearance-sync'
 import { useUiStore } from '@/hooks/use-ui-store'
+import { pushRecentPage } from '@/lib/recent-pages'
 
 /**
  * 后台布局壳：导航 + 顶栏 + 内容区。
@@ -19,6 +22,26 @@ export function AppShell() {
 
   const navLayout = useUiStore((state) => state.navLayout)
   const isTop = navLayout === 'top'
+
+  const [commandOpen, setCommandOpen] = useState(false)
+  const { pathname } = useLocation()
+
+  // ⌘K / Ctrl+K：在输入框里也不拦（浏览器自身没有占用这个组合）
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key.toLowerCase() !== 'k' || !(event.metaKey || event.ctrlKey)) return
+      event.preventDefault()
+      setCommandOpen((previous) => !previous)
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [])
+
+  // 记「最近访问」给命令面板用；只记壳层下的页面，登录页不在壳里
+  useEffect(() => {
+    pushRecentPage(pathname)
+  }, [pathname])
 
   return (
     <TooltipProvider delayDuration={200}>
@@ -34,7 +57,7 @@ export function AppShell() {
         {!isTop && <Sidebar />}
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <Header />
+          <Header onOpenCommand={() => setCommandOpen(true)} />
 
           {/* min-w-0 让内部表格可以横向滚动，而不是把整个布局撑破 */}
           <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 p-4 md:p-6">
@@ -47,6 +70,9 @@ export function AppShell() {
             <Outlet />
           </main>
         </div>
+
+        {/* 关闭即卸载：搜索词与高亮天然重置，不会把上次的过滤条件带到下一次打开 */}
+        {commandOpen && <CommandPalette open onOpenChange={setCommandOpen} />}
       </div>
     </TooltipProvider>
   )

@@ -8,6 +8,7 @@ import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { PermissionTree } from '@/components/common/permission-tree'
 import { DataTable } from '@/components/common/data-table/data-table'
 import { DataTableColumnHeader } from '@/components/common/data-table/data-table-column-header'
+import { CommandPalette } from '@/components/layout/command-palette'
 import { PageHeader } from '@/components/common/page-header'
 import { SectionCard } from '@/components/common/section-card'
 import { Surface } from '@/components/common/surface'
@@ -191,6 +192,7 @@ export function StyleguidePage() {
   const accent = useAppearanceStore((state) => state.accent)
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [permissionChecked, setPermissionChecked] = useState<string[]>(['d2'])
+  const [commandOpen, setCommandOpen] = useState(false)
   const navLayout = useUiStore((state) => state.navLayout)
 
   return (
@@ -423,6 +425,21 @@ export function StyleguidePage() {
             已选叶子：
             <code className="text-foreground">{permissionChecked.join(', ') || '（空）'}</code>
           </p>
+        </SectionCard>
+
+        <SectionCard
+          title="命令面板"
+          description="⌘K / Ctrl+K 打开；页面分组按当前账号权限出，外观项与退出登录共用同一套命令"
+        >
+          <div className="flex flex-wrap items-center gap-3">
+            <Button variant="outline" onClick={() => setCommandOpen(true)}>
+              打开命令面板
+            </Button>
+            <span className="text-xs text-muted-foreground">
+              也可以点顶栏的搜索按钮，或直接按 ⌘K
+            </span>
+          </div>
+          {commandOpen && <CommandPalette open onOpenChange={setCommandOpen} />}
         </SectionCard>
 
         <SectionCard title="间距与栅格" description="4px 基准，常用档位只有这四档">

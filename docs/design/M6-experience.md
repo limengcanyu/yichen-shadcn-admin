@@ -37,7 +37,9 @@
 - 基于现有 `Dialog` 自研，不引 `cmdk`：只需要「分组 + 过滤 + ↑↓ + 回车」，多一个依赖不值；
 - 数据源复用 `useNavGroups()`（已经按权限过滤）与外观 store 的动作；
 - 打开方式：顶栏按钮 + `⌘K` / `Ctrl+K`；Esc 关闭；焦点进输入框，关闭后回到触发按钮；
-- 空结果给「没有匹配的命令」，不做模糊打分，只做包含匹配（中文场景足够）。
+- 空结果给「没有匹配的命令」，不做模糊打分，只做包含匹配（中文场景足够）；空格分词后要求逐词命中，`主题色 青` 也能搜到；
+- 「最近访问」记最近 5 条路径（`yichen-admin.recent-pages`）：只存路径不存标题，面板打开时用当前菜单反查，权限被收回的页面不会靠历史重新冒出来；
+- 面板关闭即卸载，搜索词与高亮天然重置，不写「打开时清空」的 effect。
 
 ## 5. M6.3 顶栏工具组
 
@@ -73,3 +75,12 @@
 - `src/app/lazy-page.tsx`：`PageLoading`（`role="status"` + `aria-live="polite"`）与 `LazyPage`；`RequirePermission` 包在 `Suspense` 外侧，没权限的账号不会下载页面 chunk。
 - **实测体积**（生产构建，gzip）：主包 178.67 kB + 登录路径 `schemas` 38.62 kB + `login` 2.54 kB ≈ 219.8 kB，比 M5 单包 260.07 kB 少约 40 kB；每个业务页另加载 2.45–5.70 kB（overview 2.45 / styleguide 4.71 / menu 4.34 / role 4.95 / user 5.70）。
 - 首屏仍要带上 React、路由器、Query 与壳层用到的 Radix 原语，178 kB 是这个组合的下限；再往下压需要拆 vendor 或把 zod 移出登录页，收益有限，留到 M7 部署优化时再评估。
+
+## 10. 实现记录（M6.2）
+
+- 新增 `components/ui/dialog.tsx`（沿用 sheet 的 radix-nova 写法，只补面板需要的部分）与 `components/layout/command-palette.tsx`。
+- 命令来源：`useNavGroups()` 的页面（已按权限过滤）+ 外观（明暗三态 / 密度两档 / 六档主题色）+ 退出登录；页面项右侧显示路径，外观项显示分组名。
+- 键盘：`⌘K` / `Ctrl+K` 开关（挂在 `AppShell`，全局一处），`↑↓` 循环、`Home/End` 未做、`Enter` 执行、`Esc` 关闭；`aria-activedescendant` 跟随高亮，读屏能读出当前项。
+- 桌面顶栏加了搜索按钮（窄屏只留图标），设置抽屉与头像按钮不变；样式指南补「命令面板」示例卡。
+- 体积：主包 gzip 178.67 → 181.30 kB（+2.63），登录页首屏合计约 222.5 kB，仍在 M6.1 定的 230 kB 预算内。
+- 已验证：超管能看到 7 个页面 + 13 条命令；`r_viewer` 只剩「工作台 / 样式指南」两页；输入「角色」回车跳到 `/system/roles`；「主题色 青」把 `data-accent` 切回 `teal`；Esc 关闭后 DOM 立即移除；样式指南与顶栏两个入口都能打开。
