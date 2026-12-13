@@ -1,7 +1,8 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ColumnDef } from '@tanstack/react-table'
 import { Plus, RotateCcw, Search } from 'lucide-react'
-import { useCallback, useMemo, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useSearchParams } from 'react-router'
 import { toast } from 'sonner'
 
 import { mockToggles } from '@/api/mock/toggles'
@@ -30,12 +31,17 @@ import { UserDeleteDialog } from '@/features/system/users/components/user-delete
 import { UserFormSheet } from '@/features/system/users/components/user-form-sheet'
 import { UserRowActions } from '@/features/system/users/components/user-row-actions'
 import { useAuthStore } from '@/hooks/use-auth-store'
-import { useTableQuery } from '@/hooks/use-table-query'
+import { useUrlTableQuery } from '@/hooks/use-table-query'
 import { formatDateTime } from '@/lib/format'
-import { clampPage } from '@/lib/table'
+import { clampPage, pageCount } from '@/lib/table'
 import { cn } from '@/lib/utils'
 
 type StatusFilter = UserListParams['status']
+
+/** 地址里的 status 只认这三个值，其它一律按「全部」处理 */
+function readStatus(value: string | null): StatusFilter {
+  return value === 'active' || value === 'pending' || value === 'disabled' ? value : 'all'
+}
 
 /**
  * 用户管理：DataTable 的第一个落地页，也是第一个完整 CRUD 样板。
@@ -46,10 +52,10 @@ type StatusFilter = UserListParams['status']
  * - 写成功后统一失效列表查询，不在本地改缓存——少一份「本地与后端不一致」的可能。
  */
 export function UserListPage() {
-  // 输入中的关键词与「已生效」的关键词分开：敲字不该每个字符都发一次请求
-  const [keywordInput, setKeywordInput] = useState('')
-  const [keyword, setKeyword] = useState('')
-  const [status, setStatus] = useState<StatusFilter>('all')
+  // 筛选条件以地址为唯一事实：刷新、分享链接、切回页签都能还原
+  const [searchParams, setSearchParams] = useSearchParams()
+  const keyword = (searchParams.get('keyword') ?? '').trim()
+  const status = readStatus(searchParams.get('status'))
 
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState<UserRecord | null>(null)
@@ -62,7 +68,8 @@ export function UserListPage() {
   const currentUserId = useAuthStore((state) => state.user?.id)
   const queryClient = useQueryClient()
 
-  const { page, pageSize, sorting, setPage, setPageSize, toggleSort, resetPage } = useTableQuery()
+  const { page, pageSize, sorting, setPage, setPageSize, toggleSort, resetPage } =
+    useUrlTableQuery()
 
   const params: UserListParams = { page, pageSize, keyword, status, sort: sorting }
 
@@ -74,6 +81,19 @@ export function UserListPage() {
   })
 
   const total = query.data?.total ?? 0
+  const dataLoaded = query.data !== undefined
+
+  // 手改地址或删数据后页码可能越界：等数据回来纠正到最后一页，避免「第 9991-57 条」这种文案。
+  // 必须等 data 到位，否则首帧 total=0 会把深链里的 page=2 直接抹成 1。
+  useEffect(() => {
+    if (!dataLoaded) return
+    if (total === 0) {
+      if (page !== 1) setPage(1)
+      return
+    }
+    const lastPage = pageCount(total, pageSize)
+    if (page > lastPage) setPage(lastPage)
+  }, [dataLoaded, page, pageSize, setPage, total])
 
   /** 写操作成功后统一刷新列表；await 它，避免 toast 先于数据出现 */
   const invalidateList = useCallback(
@@ -152,13 +172,16 @@ export function UserListPage() {
     setEditing(null)
     setEmailError(null)
     setFormOpen(true)
-  }, [])
+  }, [setEmailError, setFormOpen])
 
-  const openEdit = useCallback((user: UserRecord) => {
-    setEditing(user)
-    setEmailError(null)
-    setFormOpen(true)
-  }, [])
+  const openEdit = useCallback(
+    (user: UserRecord) => {
+      setEditing(user)
+      setEmailError(null)
+      setFormOpen(true)
+    },
+    [setEmailError, setFormOpen],
+  )
 
   /** 行内「停用/启用」与批量操作共用同一个 mutation，只是入参条数不同 */
   const toggleStatus = useCallback(
@@ -266,20 +289,50 @@ export function UserListPage() {
         ),
       },
     ],
-    [sorting, toggleSort, isRowBusy, openEdit, toggleStatus],
+    [sorting, toggleSort, isRowBusy, openEdit, toggleStatus, setDeleting],
   )
 
-  function applyFilters(event?: FormEvent) {
-    event?.preventDefault()
-    setKeyword(keywordInput.trim())
-    resetPage()
+  /** 筛选只改地址，table 参数由 useUrlTableQuery 跟着地址走 */
+  function applyFilters(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const value = String(new FormData(event.currentTarget).get('keyword') ?? '').trim()
+
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        if (value) next.set('keyword', value)
+        else next.delete('keyword')
+        next.delete('page')
+        return next
+      },
+      { replace: true },
+    )
   }
 
   function clearFilters() {
-    setKeywordInput('')
-    setKeyword('')
-    setStatus('all')
-    resetPage()
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        next.delete('keyword')
+        next.delete('status')
+        next.delete('page')
+        return next
+      },
+      { replace: true },
+    )
+  }
+
+  function changeStatus(value: StatusFilter) {
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        if (value && value !== 'all') next.set('status', value)
+        else next.delete('status')
+        next.delete('page')
+        return next
+      },
+      { replace: true },
+    )
   }
 
   const filtered = hasUserFilter({ keyword, status })
@@ -344,8 +397,10 @@ export function UserListPage() {
                   aria-hidden="true"
                 />
                 <Input
-                  value={keywordInput}
-                  onChange={(event) => setKeywordInput(event.target.value)}
+                  // 已生效的关键词变化时换 key，让未提交的草稿跟着地址重置
+                  key={keyword}
+                  name="keyword"
+                  defaultValue={keyword}
                   placeholder="搜索姓名或邮箱"
                   aria-label="搜索用户"
                   className="bg-card! pl-8"
@@ -375,10 +430,7 @@ export function UserListPage() {
                     type="button"
                     role="radio"
                     aria-checked={active}
-                    onClick={() => {
-                      setStatus(option.value)
-                      resetPage()
-                    }}
+                    onClick={() => changeStatus(option.value)}
                     className={cn(
                       'h-7 rounded-sm px-3 text-xs whitespace-nowrap transition-colors',
                       'focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',

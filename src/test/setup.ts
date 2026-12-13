@@ -34,6 +34,9 @@ if (!Element.prototype.scrollIntoView) {
   Element.prototype.scrollIntoView = () => undefined
 }
 
+// jsdom 的 window.scrollTo 是「未实现」占位，调用会打错误日志；滚动恢复的测试只需要它存在
+Object.defineProperty(window, 'scrollTo', { value: () => undefined, writable: true })
+
 if (!globalThis.ResizeObserver) {
   globalThis.ResizeObserver = class {
     observe() {}

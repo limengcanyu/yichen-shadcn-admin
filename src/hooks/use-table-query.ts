@@ -1,13 +1,8 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router'
 
-import type { SortState } from '@/api/types'
 import { DEFAULT_PAGE_SIZE, nextSort } from '@/lib/table'
-
-interface TableQueryState {
-  page: number
-  pageSize: number
-  sorting: SortState | null
-}
+import { parseTableQuery, writeTableQuery, type TableQueryState } from '@/lib/table-params'
 
 interface UseTableQueryResult extends TableQueryState {
   setPage: (page: number) => void
@@ -22,14 +17,21 @@ interface UseTableQueryResult extends TableQueryState {
 
 const INITIAL: TableQueryState = { page: 1, pageSize: DEFAULT_PAGE_SIZE, sorting: null }
 
+function useDefaults(initial: Partial<TableQueryState>) {
+  // 只在首次渲染取一次：之后的 initial 变化不应该把用户已经翻到的页重置
+  const [defaults] = useState<TableQueryState>(() => ({ ...INITIAL, ...initial }))
+  return defaults
+}
+
 /**
  * 表格的查询状态：页码、每页条数、排序。
  *
- * 为什么状态放在这里而不是 DataTable 内部：真正的数据请求发生在页面（useQuery），
- * 组件只负责画；状态上提之后，页面才能把参数交给 `api/`，也方便将来的 URL 同步。
+ * 这是「不落 URL」的版本：状态在组件内存里，离开页面就重置。
+ * 需要分享/刷新/页签还原的列表用 `useUrlTableQuery`。
  */
 export function useTableQuery(initial: Partial<TableQueryState> = {}): UseTableQueryResult {
-  const [state, setState] = useState<TableQueryState>({ ...INITIAL, ...initial })
+  const defaults = useDefaults(initial)
+  const [state, setState] = useState<TableQueryState>(defaults)
 
   const setPage = useCallback((page: number) => {
     setState((prev) => ({ ...prev, page }))
@@ -48,7 +50,49 @@ export function useTableQuery(initial: Partial<TableQueryState> = {}): UseTableQ
     setState((prev) => (prev.page === 1 ? prev : { ...prev, page: 1 }))
   }, [])
 
-  const reset = useCallback(() => setState(INITIAL), [])
+  const reset = useCallback(() => setState(defaults), [defaults])
+
+  return { ...state, setPage, setPageSize, toggleSort, resetPage, reset }
+}
+
+/**
+ * URL 驱动的表格状态：`page` / `size` / `sort` 是唯一事实。
+ *
+ * - 所有写入都是 `replace`，翻页不把浏览器历史塞满；
+ * - 只动这三个 key，`keyword` / `status` 等页面参数原样保留；
+ * - 非法参数回默认，旧链接和手改地址都能打开。
+ */
+export function useUrlTableQuery(initial: Partial<TableQueryState> = {}): UseTableQueryResult {
+  const defaults = useDefaults(initial)
+  const [searchParams, setSearchParams] = useSearchParams()
+
+  const state = useMemo(() => parseTableQuery(searchParams, defaults), [searchParams, defaults])
+
+  const commit = useCallback(
+    (updater: (prev: TableQueryState) => TableQueryState) => {
+      setSearchParams(
+        (prev) => writeTableQuery(prev, updater(parseTableQuery(prev, defaults)), defaults),
+        { replace: true },
+      )
+    },
+    [defaults, setSearchParams],
+  )
+
+  const setPage = useCallback((page: number) => commit((prev) => ({ ...prev, page })), [commit])
+
+  const setPageSize = useCallback(
+    (pageSize: number) => commit((prev) => ({ ...prev, page: 1, pageSize })),
+    [commit],
+  )
+
+  const toggleSort = useCallback(
+    (id: string) => commit((prev) => ({ ...prev, page: 1, sorting: nextSort(prev.sorting, id) })),
+    [commit],
+  )
+
+  const resetPage = useCallback(() => commit((prev) => ({ ...prev, page: 1 })), [commit])
+
+  const reset = useCallback(() => commit(() => defaults), [commit, defaults])
 
   return { ...state, setPage, setPageSize, toggleSort, resetPage, reset }
 }

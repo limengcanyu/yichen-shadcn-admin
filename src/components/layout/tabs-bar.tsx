@@ -202,6 +202,10 @@ export function TabsBar() {
                 onMouseDown={(event) => {
                   if (event.button === 1) event.preventDefault()
                 }}
+                onClick={() => {
+                  // 点在当前页签上不会再导航，但「回到顶部」是用户预期
+                  if (active) window.scrollTo(0, 0)
+                }}
                 onAuxClick={(event) => {
                   if (event.button !== 1) return
                   event.preventDefault()

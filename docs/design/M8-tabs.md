@@ -98,26 +98,29 @@ interface TabsState {
 - 关闭非当前页不影响焦点；
 - 页签条整体是一个 `nav[aria-label="已打开的页面"]`，不用 `role="tablist"`——这些是导航链接，不是同一容器里的面板切换，误用 tab 语义反而要求实现方向键与 `aria-controls`。
 
-## 6. 状态保持（M8.3）
+## 6. 状态保持（M8.3，已完成）
 
 不做 DOM 缓存，用三层组合把「回来还是原样」做到可用：
 
-1. **URL 是唯一事实**：`useTableQuery` 增加 `syncToUrl` 能力，把 `page`、`size`、`sort` 写进 `search`（`replace: true`，不污染历史）；用户列表再把 `keyword`、`status` 一并同步。读取时从 URL 初始化，非法值回落到默认。
+1. **URL 是唯一事实**：新增 `useUrlTableQuery`（`useTableQuery` 保留给角色页等不需要分享的列表），把 `page`、`size`、`sort=字段.方向` 写进 `search`，统一 `replace: true` 不污染历史；用户列表再把 `keyword`、`status` 一并同步，值为默认时就删掉参数。读取集中在 `parseTableQuery`：页码必须是正整数、`size` 只能取分页选项、排序方向只能是 `asc`/`desc`，非法值回落默认，且只增删自己的 key，不碰其它参数；页码超过总页数时等数据回来纠正到最后一页。
 2. **Query 缓存**：沿用全局 `staleTime: 30s`；切回 30s 内的页签不发请求，超过则后台刷新，不闪骨架（`placeholderData` 已有）。
-3. **滚动位置**：`useScrollRestore(path)` 在离开时把 `window.scrollY` 记进内存 Map，回来时恢复；页签关闭即删除记录。持久化只到内存，刷新浏览器后回到顶部，这是符合直觉的边界。
+3. **滚动位置**：`useScrollRestore(path, version)` 监听 `scroll` 实时写入内存 Map，进入页面时恢复；关闭页签即删除记录，刷新页签（version 变）作废并回顶部。**不能在 effect cleanup 里读 `scrollY`**：路由切换时新页面 DOM 已经换上，若新页更矮，浏览器会先把 `scrollY` 夹到 0，存下来的永远是 0。只存内存，刷新浏览器后回顶部，这是符合直觉的边界。
 
 > 为什么不做 keep-alive：要缓存 React 组件树，就得让所有页签同时挂在 DOM 里、用 `display:none` 切换，路由上下文、`useLocation`、定时器、ResizeObserver 都会变成「后台仍在跑」；表格页还会常驻几十行 DOM。收益是保留未提交的表单草稿，代价是内存和一类难查的 bug，不划算。
 
 ## 7. 文件与改动面
 
-| 文件                                                 | 改动                                         |
-| ---------------------------------------------------- | -------------------------------------------- |
-| `src/hooks/use-tabs-store.ts`                        | 新增：页签状态、持久化、关闭/刷新策略        |
-| `src/components/layout/tabs-bar.tsx`                 | 新增：页签条、关闭按钮、右键菜单、溢出滚动   |
-| `src/components/layout/app-shell.tsx`                | 挂载 `TabsBar`；`syncActive` 与滚动恢复      |
-| `src/hooks/use-table-query.ts`                       | 可选 `syncToUrl`，URL ↔ 表格状态             |
-| `src/features/system/users/pages/user-list-page.tsx` | 接 URL 同步（keyword/status/page/size/sort） |
-| `src/lib/tabs.ts`                                    | 纯函数：去重、淘汰、关闭后的落点，便于单测   |
+| 文件                                            | 改动                                                         |
+| ----------------------------------------------- | ------------------------------------------------------------ |
+| `src/hooks/use-tabs-store.ts`                   | 新增：页签状态、持久化、关闭/刷新策略                        |
+| `src/components/layout/tabs-bar.tsx`            | 新增：页签条、关闭按钮、右键菜单、溢出滚动                   |
+| `src/components/layout/app-shell.tsx`           | 挂载 `TabsBar`；`syncActive`、滚动恢复、清理已关闭页签的位置 |
+| `src/hooks/use-table-query.ts`                  | 新增 `useUrlTableQuery`，URL ↔ 表格状态                      |
+| `src/lib/table-params.ts`                       | 新增：URL 参数解析/序列化纯函数                              |
+| `src/features/system/users/pages/user-list.tsx` | 接 URL 同步（keyword/status/page/size/sort）                 |
+| `src/hooks/use-scroll-restore.ts`               | 新增：滚动位置保存/恢复                                      |
+| `src/lib/scroll-positions.ts`                   | 新增：按 pathname 记位置的内存 Map                           |
+| `src/lib/tabs.ts`                               | 纯函数：去重、淘汰、关闭后的落点，便于单测                   |
 
 ## 8. 测试与验收
 
@@ -128,6 +131,22 @@ interface TabsState {
 - 首页不可关闭；上限 12 时淘汰最左非首页；
 - 非法/空持久化数据回落默认；
 - 权限过滤后不返回无权路径。
+
+**表格 URL 测试（`table-params.test.ts`、`user-list.test.tsx`）**
+
+- 空地址/非法页码/非法条数/非法方向全部回默认；
+- 默认值不写进地址，`keyword`、`status` 等无关参数原样保留；
+- 带 `page/size/sort/status` 直达时表格按链接还原；
+- 翻页、改每页条数、点表头、筛选后地址同步更新，筛选会清掉 `page`；
+- 地址里的页码越界时自动纠正到最后一页；
+- 重置筛选后 `keyword/status/page` 都从地址消失。
+
+**滚动恢复测试（`scroll-positions.test.ts`、`use-scroll-restore.test.tsx`）**
+
+- 记住/取回/忘掉某个路径的位置，位置为 0 时不留记录；
+- 进入有记录的页面恢复位置，无记录回顶部；
+- 切走时靠 `scroll` 事件保留旧页位置；
+- 刷新页签（version 变）作废记录并回顶部。
 
 **组件测试（`tabs-bar.test.tsx`）**
 
@@ -144,7 +163,8 @@ interface TabsState {
 3. 刷新浏览器 → 页签与当前页保留，无权限页签不出现；
 4. 用 `viewer` 登录 → 只看到工作台、样式指南，历史里的用户管理页签消失；
 5. 全键盘：`Tab` 到页签、`Enter` 切换、`Shift+F10` 开菜单、关闭后焦点不丢；
-6. 375px 宽度：页签条内部横向滚动，页面本身不出现横向滚动条。
+6. 375px 宽度：页签条内部横向滚动，页面本身不出现横向滚动条；
+7. 样式指南滚到中部 → 切到用户管理再切回 → 回到原位置；点当前页签 → 回顶部。
 
 **质量门禁**：沿用 `format:check` / `lint` / `typecheck` / `test:coverage` / `build`；新增纯函数与 store 的行覆盖不低于 `src/lib` 的 90% 阈值。
 

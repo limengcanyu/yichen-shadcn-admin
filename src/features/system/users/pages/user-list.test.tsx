@@ -1,11 +1,15 @@
-import { cleanup, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, configure, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { resetUserDb } from '@/api/mock/user-db'
 import { mockToggles } from '@/api/mock/toggles'
 import { UserListPage } from '@/features/system/users/pages/user-list'
 import { renderWithProviders } from '@/test/render'
+
+// 并行跑全量时 CPU 竞争会让 1s 默认超时偶发失败；这个文件请求多，统一放宽
+configure({ asyncUtilTimeout: 3000 })
 
 beforeEach(() => {
   mockToggles.latencyMs = 0
@@ -17,6 +21,15 @@ beforeEach(() => {
 
 afterEach(cleanup)
 
+/** 页面现在从地址读筛选/分页，测试也走真实 Router */
+function renderPage(entries: string[] = ['/system/users']) {
+  const router = createMemoryRouter([{ path: '/system/users', element: <UserListPage /> }], {
+    initialEntries: entries,
+  })
+  renderWithProviders(<RouterProvider router={router} />)
+  return router
+}
+
 /** 分页条左侧的统计文案，用于断言「过滤/分页后到底有多少条」 */
 async function expectRange(text: string) {
   await waitFor(() => expect(screen.getByText(text)).toBeInTheDocument())
@@ -24,14 +37,14 @@ async function expectRange(text: string) {
 
 describe('用户管理（DataTable 落地）', () => {
   it('首次加载后显示第一页与总数', async () => {
-    renderWithProviders(<UserListPage />)
+    renderPage()
 
     await expectRange('第 1-10 条，共 57 条')
     expect(screen.getByText('user01@yichen.local')).toBeInTheDocument()
   })
 
   it('输入关键词后点查询才发请求，并回到第一页', async () => {
-    renderWithProviders(<UserListPage />)
+    renderPage()
     await expectRange('第 1-10 条，共 57 条')
 
     await userEvent.type(screen.getByLabelText('搜索用户'), 'user05')
@@ -40,19 +53,22 @@ describe('用户管理（DataTable 落地）', () => {
     await expectRange('第 1-1 条，共 1 条')
   })
 
-  it('状态筛选立即生效，重置后回到全量', async () => {
-    renderWithProviders(<UserListPage />)
+  it('状态筛选立即生效，写进地址，重置后回到全量', async () => {
+    const router = renderPage()
     await expectRange('第 1-10 条，共 57 条')
 
     await userEvent.click(screen.getByRole('radio', { name: '停用' }))
     await waitFor(() => expect(screen.getByText(/共 \d+ 条/)).not.toHaveTextContent('共 57 条'))
+    expect(router.state.location.search).toContain('status=disabled')
 
     await userEvent.click(screen.getByRole('button', { name: '重置' }))
     await expectRange('第 1-10 条，共 57 条')
+    expect(router.state.location.search).not.toContain('status=')
+    expect(router.state.location.search).not.toContain('keyword=')
   })
 
   it('翻页请求下一页，并禁用上一页按钮之外的状态一致', async () => {
-    renderWithProviders(<UserListPage />)
+    renderPage()
     await expectRange('第 1-10 条，共 57 条')
 
     await userEvent.click(screen.getByRole('button', { name: '下一页' }))
@@ -62,7 +78,7 @@ describe('用户管理（DataTable 落地）', () => {
   })
 
   it('改每页条数后回到第 1 页', async () => {
-    renderWithProviders(<UserListPage />)
+    renderPage()
     await expectRange('第 1-10 条，共 57 条')
 
     await userEvent.click(screen.getByRole('button', { name: '下一页' }))
@@ -73,8 +89,8 @@ describe('用户管理（DataTable 落地）', () => {
     await expectRange('第 1-20 条，共 57 条')
   })
 
-  it('点表头排序走三态循环，表头 aria-sort 跟随变化', async () => {
-    renderWithProviders(<UserListPage />)
+  it('点表头排序走三态循环，表头 aria-sort 与地址同步', async () => {
+    const router = renderPage()
     await expectRange('第 1-10 条，共 57 条')
 
     const header = screen.getByRole('columnheader', { name: /角色/ })
@@ -83,16 +99,52 @@ describe('用户管理（DataTable 落地）', () => {
     // 每次点击后重新查询：列定义随排序状态重建，旧节点会被替换成新节点
     await userEvent.click(within(header).getByRole('button', { name: /角色/ }))
     await waitFor(() => expect(header).toHaveAttribute('aria-sort', 'ascending'))
+    expect(router.state.location.search).toContain('sort=role.asc')
 
     await userEvent.click(within(header).getByRole('button', { name: /角色/ }))
     await waitFor(() => expect(header).toHaveAttribute('aria-sort', 'descending'))
 
     await userEvent.click(within(header).getByRole('button', { name: /角色/ }))
     await waitFor(() => expect(header).toHaveAttribute('aria-sort', 'none'))
+    expect(router.state.location.search).not.toContain('sort=')
+  })
+
+  it('带参数直达时还原页码、每页条数与排序', async () => {
+    renderPage(['/system/users?page=2&size=20&sort=name.desc'])
+
+    await expectRange('第 21-40 条，共 57 条')
+    expect(screen.getByLabelText('每页条数')).toHaveValue('20')
+    expect(screen.getByRole('columnheader', { name: /用户/ })).toHaveAttribute(
+      'aria-sort',
+      'descending',
+    )
+  })
+
+  it('地址里的页码越界时纠正到最后一页', async () => {
+    const router = renderPage(['/system/users?page=99'])
+
+    await expectRange('第 51-57 条，共 57 条')
+    await waitFor(() => expect(router.state.location.search).toContain('page=6'))
+  })
+
+  it('翻页与筛选写回地址，筛选后页码回到第一页', async () => {
+    const router = renderPage()
+    await expectRange('第 1-10 条，共 57 条')
+
+    await userEvent.click(screen.getByRole('button', { name: '下一页' }))
+    await expectRange('第 11-20 条，共 57 条')
+    await waitFor(() => expect(router.state.location.search).toContain('page=2'))
+
+    await userEvent.type(screen.getByLabelText('搜索用户'), 'user05')
+    await userEvent.click(screen.getByRole('button', { name: '查询' }))
+
+    await expectRange('第 1-1 条，共 1 条')
+    await waitFor(() => expect(router.state.location.search).toContain('keyword=user05'))
+    expect(router.state.location.search).not.toContain('page=')
   })
 
   it('模拟失败后展示错误态，重试可恢复', async () => {
-    renderWithProviders(<UserListPage />)
+    renderPage()
     await expectRange('第 1-10 条，共 57 条')
 
     await userEvent.click(screen.getByRole('button', { name: '模拟失败' }))
@@ -107,7 +159,7 @@ describe('用户管理（DataTable 落地）', () => {
   })
 
   it('新建用户：抽屉填完提交后关闭，列表出现新行并提示', async () => {
-    renderWithProviders(<UserListPage />)
+    renderPage()
     await expectRange('第 1-10 条，共 57 条')
 
     await userEvent.click(screen.getByRole('button', { name: '新建用户' }))
@@ -126,7 +178,7 @@ describe('用户管理（DataTable 落地）', () => {
   })
 
   it('邮箱重复时留在抽屉里，把错误落在邮箱字段上', async () => {
-    renderWithProviders(<UserListPage />)
+    renderPage()
     await expectRange('第 1-10 条，共 57 条')
 
     await userEvent.click(screen.getByRole('button', { name: '新建用户' }))
@@ -143,7 +195,7 @@ describe('用户管理（DataTable 落地）', () => {
   })
 
   it('编辑用户：抽屉带出当前行，保存后行内更新', async () => {
-    renderWithProviders(<UserListPage />)
+    renderPage()
     await expectRange('第 1-10 条，共 57 条')
 
     await userEvent.click(screen.getByRole('button', { name: '编辑 林山' }))
@@ -159,7 +211,7 @@ describe('用户管理（DataTable 落地）', () => {
   })
 
   it('删除用户：更多菜单里确认后总数减一', async () => {
-    renderWithProviders(<UserListPage />)
+    renderPage()
     await expectRange('第 1-10 条，共 57 条')
 
     await userEvent.click(screen.getByRole('button', { name: '林山 的更多操作' }))
@@ -175,7 +227,7 @@ describe('用户管理（DataTable 落地）', () => {
   })
 
   it('批量停用：勾选两行确认后提示改动条数', async () => {
-    renderWithProviders(<UserListPage />)
+    renderPage()
     await expectRange('第 1-10 条，共 57 条')
 
     await userEvent.click(screen.getByRole('checkbox', { name: '选择第 1 行' }))

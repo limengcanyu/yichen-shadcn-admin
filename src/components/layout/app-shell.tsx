@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Outlet, useLocation } from 'react-router'
 
 import { Breadcrumbs } from '@/components/layout/breadcrumbs'
@@ -8,9 +8,11 @@ import { Sidebar } from '@/components/layout/sidebar'
 import { TabsBar } from '@/components/layout/tabs-bar'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { useAppearanceSync } from '@/hooks/use-appearance-sync'
+import { useScrollRestore } from '@/hooks/use-scroll-restore'
 import { useTabsStore } from '@/hooks/use-tabs-store'
 import { useUiStore } from '@/hooks/use-ui-store'
 import { pushRecentPage } from '@/lib/recent-pages'
+import { forgetScrollPosition } from '@/lib/scroll-positions'
 
 /**
  * 后台布局壳：导航 + 顶栏 + 内容区。
@@ -30,6 +32,19 @@ export function AppShell() {
   const tabs = useTabsStore((state) => state.tabs)
   // 刷新页签时 version 加一，换 key 让内容区重新挂载并取数
   const activeVersion = tabs.find((tab) => tab.path === pathname)?.version ?? 0
+
+  // 页面切换记/还滚动位置；刷新页签（version 变）回顶部
+  useScrollRestore(pathname, activeVersion)
+
+  // 页签关掉后它的滚动位置也没意义了，顺手清掉避免 Map 越攒越大
+  const tabPathsRef = useRef(new Set<string>())
+  useEffect(() => {
+    const paths = new Set(tabs.map((tab) => tab.path))
+    for (const path of tabPathsRef.current) {
+      if (!paths.has(path)) forgetScrollPosition(path)
+    }
+    tabPathsRef.current = paths
+  }, [tabs])
 
   // ⌘K / Ctrl+K：在输入框里也不拦（浏览器自身没有占用这个组合）
   useEffect(() => {
