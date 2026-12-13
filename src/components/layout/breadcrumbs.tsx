@@ -41,7 +41,7 @@ export function Breadcrumbs() {
             ) : (
               <Link
                 to={crumb.pathname}
-                className="truncate text-muted-foreground transition-colors hover:text-foreground"
+                className="truncate rounded-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               >
                 {crumb.title}
               </Link>

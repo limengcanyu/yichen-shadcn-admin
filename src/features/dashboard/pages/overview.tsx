@@ -72,7 +72,7 @@ const milestones = [
   { label: 'M3 表格底座', done: true },
   { label: 'M4 用户管理', done: true },
   { label: 'M5 角色与菜单', done: true },
-  { label: 'M6 体验层', done: false },
+  { label: 'M6 体验层', done: true },
 ]
 
 const RANGE_OPTIONS: { value: MetricRange; label: string }[] = [

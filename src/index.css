@@ -148,6 +148,9 @@
   --brand-l-shift: 0;
 
   --accent-brand: oklch(calc(0.55 + var(--brand-l-shift)) var(--brand-chroma) var(--brand-hue));
+  /* 焦点环用品牌色：中性灰 ring 在白底上只有 2:1 左右，键盘用户几乎看不见 */
+  --ring: var(--accent-brand);
+  --sidebar-ring: var(--accent-brand);
   --glass-bg: oklch(1 0 0 / 72%);
   /* 亮色下白边框看不见，改用冷灰细线，玻璃才有边界 */
   --glass-border: oklch(0.45 0.02 262 / 10%);
@@ -229,6 +232,8 @@
   --accent-brand: oklch(
     calc(0.68 + var(--brand-l-shift)) calc(var(--brand-chroma) * 0.85) var(--brand-hue)
   );
+  --ring: var(--accent-brand);
+  --sidebar-ring: var(--accent-brand);
   --glass-bg: oklch(0.24 0.012 260 / 58%);
   --glass-border: oklch(1 0 0 / 9%);
   --glass-blur: 16px;
@@ -395,5 +400,26 @@ html.dark ::-webkit-scrollbar-thumb {
   .dark {
     --glass-bg: var(--card);
     --glass-blur: 0px;
+  }
+}
+
+/* 键盘焦点兜底：面包屑这类普通链接没挂 ring 工具类，也要能看见焦点。
+ * 用 :where() 把权重压到 0，组件自己的 focus-visible:ring-* 仍然优先。 */
+:where(a, summary, [tabindex]:not([tabindex='-1'])):focus-visible {
+  outline: 2px solid var(--accent-brand);
+  outline-offset: 2px;
+}
+
+/* 尊重「减少动态效果」：动画压到一帧而不是 none，
+ * Radix 的 Presence 依赖 animationend 卸载浮层，直接 none 会让关闭逻辑卡住。 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

@@ -119,6 +119,11 @@ export function NotificationsMenu() {
           </ul>
         )}
       </PopoverContent>
+
+      {/* 标记已读后读屏也要知道结果，否则只有视觉上的未读点消失 */}
+      <span aria-live="polite" className="sr-only">
+        {unread === 0 ? '所有通知已读' : `${unread} 条未读通知`}
+      </span>
     </Popover>
   )
 }
