@@ -182,6 +182,6 @@ yichen-shadcn-admin/
 
 5. ~~M8.4：键盘焦点全量验收、组件测试补全、375/390 宽全页无横向滚动~~ ✅ 见 `docs/design/M8-tabs.md`
 6. `@tanstack/react-table` 8 → 9：已评估，v9 换成 `AppTable`/`useAppTable` 的新 API，不是 drop-in，暂留 v8，排到 v0.2
-7. 暂缓到 v0.2 之后：可访问性自动扫描（axe / Lighthouse CI）。会增加 CI 3–5 分钟并依赖浏览器环境，等页面结构稳定再接；当前靠组件测试 + `docs/A11Y.md` 自查清单兜底
-8. ~~打首个 tag（`v0.1.0`）并补 release notes~~ ✅
-9. 回归门禁：`pnpm verify` 已落地；Playwright 浏览器回归（375/390 溢出、弹层焦点）待评估，优先于 axe/Lighthouse
+7. ~~打首个 tag（`v0.1.0`）并补 release notes~~ ✅
+8. ~~回归门禁：`pnpm verify`；Playwright 浏览器回归（登录、375/390 溢出、弹层焦点）~~ ✅ 见 `docs/design/E2E-regression.md`
+9. 可访问性自动扫描（axe / Lighthouse CI）：页面结构已稳定，下一步评估；预计增加 3–5 分钟 CI
