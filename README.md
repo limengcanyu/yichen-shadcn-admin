@@ -20,24 +20,25 @@
 
 ## 状态
 
-**M7 开源化进行中**：M0–M6 的布局、鉴权、RBAC、表格底座、工作台、命令面板、顶栏工具组已就绪；贡献指南、Issue/PR 模板、Dependabot、GitHub Pages 部署已落地，下一步是依赖大版本评估与首个 tag。
+**M8 多页签完成**：M0–M8 的布局、鉴权、RBAC、表格底座、工作台、命令面板、顶栏工具组与多页签已就绪；贡献指南、Issue/PR 模板、Dependabot、GitHub Pages 部署已落地。下一步进入 v0.2：依赖大版本评估、浏览器回归与可访问性自动扫描。
 
 规划见 [docs/ROADMAP.md](docs/ROADMAP.md)，写法约定见 [docs/CODE_STYLE.md](docs/CODE_STYLE.md)，可访问性口径见 [docs/A11Y.md](docs/A11Y.md)，部署见 [docs/DEPLOY.md](docs/DEPLOY.md)，贡献流程见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
-| 阶段            | 状态   |
-| --------------- | ------ |
-| M0 骨架         | ✅     |
-| M1 布局壳       | ✅     |
-| M1.5 视觉层     | ✅     |
-| M1.6 外观       | ✅     |
-| M1.7 导航布局   | ✅     |
-| M1.8 样板页     | ✅     |
-| M2 鉴权         | ✅     |
-| M3 表格底座     | ✅     |
-| M4 用户管理     | ✅     |
-| M5 角色与菜单   | ✅     |
-| M6 仪表盘与体验 | ✅     |
-| M7 开源化       | 进行中 |
+| 阶段            | 状态 |
+| --------------- | ---- |
+| M0 骨架         | ✅   |
+| M1 布局壳       | ✅   |
+| M1.5 视觉层     | ✅   |
+| M1.6 外观       | ✅   |
+| M1.7 导航布局   | ✅   |
+| M1.8 样板页     | ✅   |
+| M2 鉴权         | ✅   |
+| M3 表格底座     | ✅   |
+| M4 用户管理     | ✅   |
+| M5 角色与菜单   | ✅   |
+| M6 仪表盘与体验 | ✅   |
+| M7 开源化       | ✅   |
+| M8 多页签       | ✅   |
 
 ## 快速开始
 
@@ -63,16 +64,17 @@ pnpm dev
 
 ## 常用命令
 
-| 命令                 | 说明                              |
-| -------------------- | --------------------------------- |
-| `pnpm dev`           | 本地开发                          |
-| `pnpm build`         | 类型检查 + 生产构建               |
-| `pnpm preview`       | 预览构建产物                      |
-| `pnpm lint`          | oxlint，warning 视为错误          |
-| `pnpm typecheck`     | `tsc -b`                          |
-| `pnpm test`          | Vitest 单测                       |
-| `pnpm test:coverage` | 单测 + 覆盖率阈值（全局行 ≥ 80%） |
-| `pnpm format`        | Prettier 格式化                   |
+| 命令                 | 说明                                       |
+| -------------------- | ------------------------------------------ |
+| `pnpm dev`           | 本地开发                                   |
+| `pnpm build`         | 类型检查 + 生产构建                        |
+| `pnpm preview`       | 预览构建产物                               |
+| `pnpm lint`          | oxlint，warning 视为错误                   |
+| `pnpm typecheck`     | `tsc -b`                                   |
+| `pnpm test`          | Vitest 单测                                |
+| `pnpm test:coverage` | 单测 + 覆盖率阈值（全局行 ≥ 80%）          |
+| `pnpm verify`        | 一条命令跑完格式、lint、类型、覆盖率与构建 |
+| `pnpm format`        | Prettier 格式化                            |
 
 ## 技术栈
 
@@ -96,7 +98,7 @@ src/
 
 ## 构建体积
 
-首屏预算 gzip ≤ 230 kB（M6 按路由拆包后重定，原 300 kB 是单包口径）。
+首屏预算 gzip ≤ 230 kB（M6 按路由拆包后重定，原 300 kB 是单包口径）。M8 实测 227.96 kB，余量约 2 kB；再加依赖前应先拆 vendor 或减共享 chunk。
 
 | 版本 | JS (gzip) | CSS (gzip) | dist 总大小 |
 | ---- | --------- | ---------- | ----------- |
@@ -104,6 +106,7 @@ src/
 | M1   | 154.2 kB  | 9.3 kB     | 620 KB      |
 | M1.5 | 155.7 kB  | 10.5 kB    | 640 KB      |
 | M6   | 224.8 kB  | 13.7 kB    | 1.5 MB      |
+| M8   | 228.0 kB  | 13.8 kB    | 1.5 MB      |
 
 ## 许可
 
