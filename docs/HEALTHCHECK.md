@@ -1,6 +1,6 @@
 # 全量体检报告 · 2026-12-13（M9 首屏拆包后）
 
-> 对象：`yichen-shadcn-admin` @ `8c5afb2` 基线，M9 复测在 `31012e2` 之后
+> 对象：`yichen-shadcn-admin` @ `b8b8fbf`（main 与 origin 同步）
 > 方法：全量脚本 + 依赖审计 + 生产构建 + 8 条路由运行时冒烟 + 48 组响应式矩阵 + 键盘焦点审计
 > 结论：**工程底子健康，没有阻塞性缺陷**；测试稳定性、发布口径与首屏预算问题均已处理，浏览器回归已进入 CI，并用本机 Edge 复跑通过。
 
@@ -22,7 +22,7 @@
 | 键盘       | Tab 顺序 + 命令面板/设置抽屉/移动导航关闭焦点                     | 首焦点为跳过链接；三类弹层关闭后均回到触发按钮           |
 | 浏览器回归 | `pnpm test:e2e` / `pnpm test:e2e:edge`（Chromium + Edge）         | 两轮均 7 例全过；48 组响应式矩阵 0 横向溢出              |
 | 代码异味   | `any` / `ts-ignore` / `TODO` / `dangerouslySetInnerHTML` / `eval` | 均 0 处；仅错误边界有 1 处 `console.error`               |
-| 提交与 CI  | `git log` + Actions API                                           | `8c5afb2` 的 CI 与 Deploy 均 success；线上 Demo 返回 200 |
+| 提交与 CI  | `git log` + Actions API                                           | `b8b8fbf` 的 CI 与 Deploy 均 success；线上 Demo 返回 200 |
 
 ## 2. 发现与处理
 
