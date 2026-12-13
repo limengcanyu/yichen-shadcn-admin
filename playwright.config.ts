@@ -2,6 +2,7 @@ import { defineConfig, devices } from '@playwright/test'
 
 const PORT = 4173
 const BASE_URL = `http://127.0.0.1:${PORT}`
+const CHANNEL = process.env.PLAYWRIGHT_CHANNEL
 
 /**
  * 浏览器回归只跑 Chromium，针对 jsdom 测不到的三类行为：
@@ -31,7 +32,7 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      use: { ...devices['Desktop Chrome'], ...(CHANNEL ? { channel: CHANNEL } : {}) },
     },
   ],
   webServer: {

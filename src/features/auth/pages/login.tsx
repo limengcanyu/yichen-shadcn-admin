@@ -1,9 +1,6 @@
-import { zodResolver } from '@hookform/resolvers/zod'
 import { Check, Eye, EyeOff } from 'lucide-react'
-import { useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { useState, type FormEvent } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
-import { z } from 'zod'
 
 import { DEMO_CREDENTIALS, login } from '@/api/auth'
 import { ApiError } from '@/api/types'
@@ -15,13 +12,13 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useAuthStore } from '@/hooks/use-auth-store'
 
-/** 登录表单的校验规则；zod 同时供表单校验与类型推导，避免两处写同一份约束 */
-const loginSchema = z.object({
-  account: z.string().trim().min(1, '请输入账号'),
-  password: z.string().min(1, '请输入密码'),
-})
+/** 登录表单只有两条非空校验，用原生受控表单即可，不把 RHF / zod 带进首屏 */
+interface LoginValues {
+  account: string
+  password: string
+}
 
-type LoginValues = z.infer<typeof loginSchema>
+type LoginErrors = Partial<Record<keyof LoginValues, string>>
 
 /** 宽屏左栏的能力清单。写成常量而不是散在 JSX 里，改文案不用碰结构 */
 const HIGHLIGHTS = [
@@ -53,17 +50,16 @@ export function LoginPage() {
   const navigate = useNavigate()
   const location = useLocation()
 
+  const [values, setValues] = useState<LoginValues>({ account: '', password: '' })
+  const [errors, setErrors] = useState<LoginErrors>({})
   const [submitError, setSubmitError] = useState<string | null>(null)
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const [isPasswordVisible, setIsPasswordVisible] = useState(false)
 
-  const {
-    register,
-    handleSubmit,
-    formState: { errors, isSubmitting },
-  } = useForm<LoginValues>({
-    resolver: zodResolver(loginSchema),
-    defaultValues: { account: '', password: '' },
-  })
+  function updateField(field: keyof LoginValues, value: string) {
+    setValues((current) => ({ ...current, [field]: value }))
+    if (errors[field]) setErrors((current) => ({ ...current, [field]: undefined }))
+  }
 
   /**
    * 登录成功后要去的地方。
@@ -76,8 +72,17 @@ export function LoginPage() {
   // 已登录还来 /login，直接送走，避免登录后按返回键又回到这里
   if (token) return <Navigate to={redirectTo} replace />
 
-  async function onSubmit(values: LoginValues) {
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+
+    const nextErrors: LoginErrors = {}
+    if (!values.account.trim()) nextErrors.account = '请输入账号'
+    if (!values.password) nextErrors.password = '请输入密码'
+    setErrors(nextErrors)
+    if (Object.keys(nextErrors).length > 0) return
+
     setSubmitError(null)
+    setIsSubmitting(true)
     try {
       const result = await login(values)
       signIn(result)
@@ -86,6 +91,8 @@ export function LoginPage() {
     } catch (error) {
       // 页面只认 message，不区分「网络错误 / 密码错误」之外的细节
       setSubmitError(error instanceof ApiError ? error.message : '登录失败，请稍后重试或联系管理员')
+    } finally {
+      setIsSubmitting(false)
     }
   }
 
@@ -142,7 +149,7 @@ export function LoginPage() {
               未接入后端，使用示例账号即可体验完整骨架。
             </p>
 
-            <form className="mt-5 space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>
+            <form className="mt-5 space-y-4" onSubmit={onSubmit} noValidate>
               <div>
                 <label htmlFor="account" className="text-sm font-medium">
                   账号
@@ -152,14 +159,15 @@ export function LoginPage() {
                   autoComplete="username"
                   autoFocus
                   placeholder="请输入账号"
+                  value={values.account}
+                  onChange={(event) => updateField('account', event.target.value)}
                   aria-invalid={Boolean(errors.account)}
                   aria-describedby={errors.account ? 'account-error' : undefined}
                   className="mt-2"
-                  {...register('account')}
                 />
                 {errors.account && (
                   <p id="account-error" className="mt-1 text-xs text-destructive">
-                    {errors.account.message}
+                    {errors.account}
                   </p>
                 )}
               </div>
@@ -174,10 +182,11 @@ export function LoginPage() {
                     type={isPasswordVisible ? 'text' : 'password'}
                     autoComplete="current-password"
                     placeholder="请输入密码"
+                    value={values.password}
+                    onChange={(event) => updateField('password', event.target.value)}
                     aria-invalid={Boolean(errors.password)}
                     aria-describedby={errors.password ? 'password-error' : undefined}
                     className="pr-9"
-                    {...register('password')}
                   />
                   <button
                     type="button"
@@ -194,7 +203,7 @@ export function LoginPage() {
                 </div>
                 {errors.password && (
                   <p id="password-error" className="mt-1 text-xs text-destructive">
-                    {errors.password.message}
+                    {errors.password}
                   </p>
                 )}
               </div>

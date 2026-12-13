@@ -36,6 +36,18 @@ describe('登录页', () => {
     expect(useAuthStore.getState().token).toBeNull()
   })
 
+  it('账号只有空格时按未填写处理', async () => {
+    const user = userEvent.setup()
+    await renderLogin()
+
+    await user.type(screen.getByLabelText('账号'), '   ')
+    await user.type(screen.getByLabelText('密码'), 'admin123')
+    await user.click(screen.getByRole('button', { name: '登录' }))
+
+    expect(await screen.findByText('请输入账号')).toBeInTheDocument()
+    expect(useAuthStore.getState().token).toBeNull()
+  })
+
   it('密码错误时展示接口返回的提示，仍停在登录页', async () => {
     const user = userEvent.setup()
     const router = await renderLogin()

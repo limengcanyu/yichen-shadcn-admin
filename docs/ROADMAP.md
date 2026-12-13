@@ -132,6 +132,7 @@ yichen-shadcn-admin/
 | M6 仪表盘与体验 ✅   | 统计卡 + 图表、命令面板（⌘K）、骨架屏、a11y 打磨                                                                          | `features/dashboard/*`、`components/layout/command-palette.tsx`                                                                             | 首屏 gzip ≤ 230KB（实测 224.8）；路由懒加载生效；键盘可走完全流程          |
 | M7 开源化 ✅         | README（截图/GIF/快速开始/如何接后端）、CONTRIBUTING、CHANGELOG、LICENSE(Apache-2.0)、demo 部署                           | 根目录文档、`.github/`、`docs/screenshots/`                                                                                                 | 新机器按 README 三条命令跑起来；demo 站点可体验                            |
 | M8 多页签 ✅         | 页签模型、URL 表格状态、滚动恢复、右键菜单、窄屏入口                                                                      | `components/layout/{tabs-bar,app-shell}.tsx`、`lib/{tabs,table-params,scroll-positions}.ts`、`hooks/{use-tabs-store,use-scroll-restore}.ts` | 页签可切换/关闭/刷新；筛选和页码可分享；375/390 无横向溢出；键盘焦点不丢   |
+| M9 首屏预算 ✅       | 登录页去 RHF / zod，只保留受控表单与两条原生校验；首屏不再拉 `schemas` 共享 chunk                                         | `features/auth/pages/login.tsx`、`login.test.tsx`                                                                                           | 首屏 gzip 189.83 kB（≤ 200）；登录校验、单测与 E2E 不回归                  |
 
 依赖关系：M0 → M1 → M2 → M3 硬串行；M1.5/M1.6 是视觉层，做在 M2 之前，避免后面页面各自硬编码颜色；M1.7 是壳层形态，先于 M2 定掉，登录后的每一屏都受益；M4、M5 复用 M3 底座；M6、M7 收尾。
 

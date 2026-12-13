@@ -39,6 +39,7 @@ M8.4 修的就是前两类问题，但验收脚本放在 `/tmp`，依赖本机 E
 - `baseURL`：`http://127.0.0.1:4173`；`base` 默认 `/`，与本地/CI 一致；GitHub Pages 子路径不在 E2E 范围。
 - 脚本：
   - `pnpm test:e2e`：跑全部 E2E；
+  - `pnpm test:e2e:edge`：用本机 Microsoft Edge 跑同一套用例；
   - `pnpm test:e2e:ui`：本地调试；
   - `pnpm test:e2e:report`：打开上一次 HTML 报告。
 - `webServer.reuseExistingServer` 仅在非 CI 为 true；CI 必须新起，避免误连旧构建。
@@ -97,7 +98,7 @@ document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1
 
 ## 7. 验收标准
 
-- 本地 `pnpm test:e2e` 全绿，连续跑 3 次无 flake；
+- 本地 `pnpm test:e2e` 全绿，连续跑 3 次无 flake；本机 Edge 再跑一轮 `pnpm test:e2e:edge`；
 - 48 组响应式全部通过，且故意把某个容器改成 `w-[420px]` 时能红；
 - CI 的 `e2e` job 在 PR 与 main 都执行；
 - 报告失败时能直接看到「哪个宽度/导航/主题/路由」；
