@@ -65,7 +65,7 @@ describe('顶栏工具组', () => {
 
     renderTools()
 
-    expect(screen.getByRole('button', { name: '搜索页面或命令（⌘K）' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '搜索 ⌘K' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: '进入全屏' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: '通知，2 条未读' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: '外观与布局设置' })).toBeInTheDocument()

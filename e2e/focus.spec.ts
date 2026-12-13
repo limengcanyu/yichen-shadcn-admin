@@ -14,7 +14,7 @@ test('首个 Tab 落在跳到主内容', async ({ page }) => {
 })
 
 test('命令面板打开聚焦搜索框，关闭回到触发按钮', async ({ page }) => {
-  const trigger = page.getByRole('button', { name: '搜索页面或命令（⌘K）' })
+  const trigger = page.getByRole('button', { name: '搜索 ⌘K' })
 
   await trigger.click()
   await expect(page.getByRole('dialog', { name: '命令面板' })).toBeVisible()

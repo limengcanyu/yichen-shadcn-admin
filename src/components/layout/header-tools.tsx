@@ -83,12 +83,15 @@ export function HeaderTools({ onOpenCommand }: HeaderToolsProps) {
                 variant="ghost"
                 size="sm"
                 onClick={(event) => onOpenCommand(event.currentTarget)}
-                aria-label="搜索页面或命令（⌘K）"
+                aria-label="搜索 ⌘K"
                 className="gap-2 text-muted-foreground"
               >
                 <Search className="size-4" aria-hidden="true" />
                 搜索
-                <kbd className="rounded border border-border/70 px-1.5 py-0.5 font-sans text-[11px]">
+                <kbd
+                  aria-hidden="true"
+                  className="rounded border border-border/70 px-1.5 py-0.5 font-sans text-[11px]"
+                >
                   ⌘K
                 </kbd>
               </Button>

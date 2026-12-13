@@ -101,7 +101,7 @@ describe('命令面板', () => {
     )
     renderWithProviders(<RouterProvider router={router} />)
 
-    const trigger = await screen.findByRole('button', { name: '搜索页面或命令（⌘K）' })
+    const trigger = await screen.findByRole('button', { name: '搜索 ⌘K' })
     await userEventInstance.click(trigger)
     expect(await screen.findByRole('dialog')).toBeInTheDocument()
 

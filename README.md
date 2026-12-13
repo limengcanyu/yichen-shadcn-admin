@@ -20,7 +20,7 @@
 
 ## 状态
 
-**M8 多页签 + M9 首屏拆包完成**：M0–M9 的布局、鉴权、RBAC、表格底座、工作台、命令面板、顶栏工具组、多页签与首屏预算已就绪；贡献指南、Issue/PR 模板、Dependabot、GitHub Pages 部署已落地。浏览器回归（Playwright）已落地。下一步进入 v0.2：依赖大版本评估与可访问性自动扫描。
+**M8 多页签 + M9 首屏拆包 + M10 可访问性扫描完成**：M0–M10 的布局、鉴权、RBAC、表格底座、工作台、命令面板、顶栏工具组、多页签、首屏预算与 axe 门禁已就绪；贡献指南、Issue/PR 模板、Dependabot、GitHub Pages 部署已落地。浏览器回归（Playwright）已落地。下一步进入 v0.2：依赖大版本评估、WCAG 2.2 与人工读屏抽查。
 
 规划见 [docs/ROADMAP.md](docs/ROADMAP.md)，写法约定见 [docs/CODE_STYLE.md](docs/CODE_STYLE.md)，可访问性口径见 [docs/A11Y.md](docs/A11Y.md)，部署见 [docs/DEPLOY.md](docs/DEPLOY.md)，贡献流程见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
@@ -40,6 +40,7 @@
 | M7 开源化       | ✅   |
 | M8 多页签       | ✅   |
 | M9 首屏拆包     | ✅   |
+| M10 可访问性    | ✅   |
 
 ## 快速开始
 
@@ -76,6 +77,7 @@ pnpm dev
 | `pnpm test:coverage` | 单测 + 覆盖率阈值（全局行 ≥ 80%）          |
 | `pnpm test:e2e`      | Playwright 浏览器回归（需先 `pnpm build`） |
 | `pnpm test:e2e:ui`   | Playwright 交互调试                        |
+| `pnpm test:e2e:a11y` | 只跑 axe 可访问性扫描                      |
 | `pnpm test:e2e:edge` | 用本机 Microsoft Edge 跑同一套回归         |
 | `pnpm verify`        | 一条命令跑完格式、lint、类型、覆盖率与构建 |
 | `pnpm format`        | Prettier 格式化                            |
@@ -90,7 +92,7 @@ pnpm exec playwright install chromium
 pnpm test:e2e
 ```
 
-覆盖登录主路径、375/390 全路由横向溢出、命令面板/设置抽屉/移动导航的焦点归还；矩阵共 48 组。范围与取舍见 [docs/design/E2E-regression.md](docs/design/E2E-regression.md)。国内网络下载慢时可加 `PLAYWRIGHT_DOWNLOAD_HOST=https://cdn.npmmirror.com/binaries/playwright`。
+共 20 例：登录主路径、375/390 全路由横向溢出（48 组矩阵）、命令面板/设置抽屉/移动导航的焦点归还，以及 13 个 axe WCAG 2.1 A/AA 快照。范围与取舍见 [docs/design/E2E-regression.md](docs/design/E2E-regression.md) 与 [docs/design/M10-axe-a11y.md](docs/design/M10-axe-a11y.md)。国内网络下载慢时可加 `PLAYWRIGHT_DOWNLOAD_HOST=https://cdn.npmmirror.com/binaries/playwright`。
 
 ## 技术栈
 

@@ -133,6 +133,7 @@ yichen-shadcn-admin/
 | M7 开源化 ✅         | README（截图/GIF/快速开始/如何接后端）、CONTRIBUTING、CHANGELOG、LICENSE(Apache-2.0)、demo 部署                           | 根目录文档、`.github/`、`docs/screenshots/`                                                                                                 | 新机器按 README 三条命令跑起来；demo 站点可体验                            |
 | M8 多页签 ✅         | 页签模型、URL 表格状态、滚动恢复、右键菜单、窄屏入口                                                                      | `components/layout/{tabs-bar,app-shell}.tsx`、`lib/{tabs,table-params,scroll-positions}.ts`、`hooks/{use-tabs-store,use-scroll-restore}.ts` | 页签可切换/关闭/刷新；筛选和页码可分享；375/390 无横向溢出；键盘焦点不丢   |
 | M9 首屏预算 ✅       | 登录页去 RHF / zod，只保留受控表单与两条原生校验；首屏不再拉 `schemas` 共享 chunk                                         | `features/auth/pages/login.tsx`、`login.test.tsx`                                                                                           | 首屏 gzip 189.83 kB（≤ 200）；登录校验、单测与 E2E 不回归                  |
+| M10 axe 门禁 ✅      | WCAG 2.1 A/AA 自动扫描进 Playwright 与 CI；13 个快照覆盖登录、五个核心页面明暗与设置抽屉                                  | `e2e/a11y.spec.ts`、`src/index.css`、`components/layout/header-tools.tsx`、`docs/design/M10-axe-a11y.md`                                    | 13/13 快照 0 违规；全量 E2E 20 例在 Chromium 与 Edge 均通过                |
 
 依赖关系：M0 → M1 → M2 → M3 硬串行；M1.5/M1.6 是视觉层，做在 M2 之前，避免后面页面各自硬编码颜色；M1.7 是壳层形态，先于 M2 定掉，登录后的每一屏都受益；M4、M5 复用 M3 底座；M6、M7 收尾。
 
@@ -185,4 +186,5 @@ yichen-shadcn-admin/
 6. `@tanstack/react-table` 8 → 9：已评估，v9 换成 `AppTable`/`useAppTable` 的新 API，不是 drop-in，暂留 v8，排到 v0.2
 7. ~~打首个 tag（`v0.1.0`）并补 release notes~~ ✅
 8. ~~回归门禁：`pnpm verify`；Playwright 浏览器回归（登录、375/390 溢出、弹层焦点）~~ ✅ 见 `docs/design/E2E-regression.md`
-9. 可访问性自动扫描（axe / Lighthouse CI）：页面结构已稳定，下一步评估；预计增加 3–5 分钟 CI
+9. ~~可访问性自动扫描：axe WCAG 2.1 A/AA 进 Playwright 与 CI~~ ✅ 见 `docs/design/M10-axe-a11y.md`
+10. WCAG 2.2 AA（目标尺寸、焦点不被遮挡）、命令面板/通知菜单等弹层快照、人工读屏抽查；Lighthouse 只做报告不做分数门禁

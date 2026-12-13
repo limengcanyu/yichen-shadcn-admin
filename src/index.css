@@ -66,10 +66,12 @@
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
+  /* 0.556 在 bg-muted(#f5f5f5) 上只有 4.34:1，压到 0.535 后约 4.75:1 */
+  --muted-foreground: oklch(0.535 0 0);
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
+  /* destructive/10 浅底上原色只有 4:1，压深到 0.52 后约 4.7:1 */
+  --destructive: oklch(0.52 0.22 27.3);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);

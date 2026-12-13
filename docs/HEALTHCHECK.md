@@ -1,8 +1,8 @@
-# 全量体检报告 · 2026-12-13（M9 首屏拆包后）
+# 全量体检报告 · 2026-12-13（M10 axe 门禁后）
 
 > 对象：`yichen-shadcn-admin` @ `b8b8fbf`（main 与 origin 同步）
-> 方法：全量脚本 + 依赖审计 + 生产构建 + 8 条路由运行时冒烟 + 48 组响应式矩阵 + 键盘焦点审计
-> 结论：**工程底子健康，没有阻塞性缺陷**；测试稳定性、发布口径与首屏预算问题均已处理，浏览器回归已进入 CI，并用本机 Edge 复跑通过。
+> 方法：全量脚本 + 依赖审计 + 生产构建 + 8 条路由运行时冒烟 + 48 组响应式矩阵 + 键盘焦点审计 + 13 个 axe WCAG 2.1 A/AA 快照
+> 结论：**工程底子健康，没有阻塞性缺陷**；测试稳定性、发布口径与首屏预算问题均已处理，axe 可访问性扫描已进入 CI，浏览器回归用本机 Edge 复跑通过。
 
 ## 1. 结果总表
 
@@ -20,7 +20,8 @@
 | 路由冒烟   | 开发服务逐路由加载 `/`、`/styleguide`、`/system/*`、`/403`、404   | 8 条路由无异常、无控制台 error、无失败请求               |
 | 响应式     | 375/390 × 侧边/顶部导航 × 明暗 × 6 路由                           | 48 次测量，页面级横向溢出全部为 0                        |
 | 键盘       | Tab 顺序 + 命令面板/设置抽屉/移动导航关闭焦点                     | 首焦点为跳过链接；三类弹层关闭后均回到触发按钮           |
-| 浏览器回归 | `pnpm test:e2e` / `pnpm test:e2e:edge`（Chromium + Edge）         | 两轮均 7 例全过；48 组响应式矩阵 0 横向溢出              |
+| 浏览器回归 | `pnpm test:e2e` / `pnpm test:e2e:edge`（Chromium + Edge）         | 两轮均 20 例全过；48 组响应式矩阵 0 横向溢出             |
+| 可访问性   | `pnpm test:e2e:a11y`（axe，WCAG 2.1 A/AA）                        | 13 个快照 0 违规；两轮均通过                             |
 | 代码异味   | `any` / `ts-ignore` / `TODO` / `dangerouslySetInnerHTML` / `eval` | 均 0 处；仅错误边界有 1 处 `console.error`               |
 | 提交与 CI  | `git log` + Actions API                                           | `b8b8fbf` 的 CI 与 Deploy 均 success；线上 Demo 返回 200 |
 
@@ -35,10 +36,11 @@
 5. **浏览器回归未入仓**：新增 Playwright + Chromium 回归，覆盖登录/刷新/退出、48 组响应式矩阵、三类弹层焦点；CI 增加独立 `e2e` job，失败上传报告。
 6. **趋势图首帧撑宽页面**：E2E 在 375/390 抓到 `scrollWidth=677`，根因是 SVG 初始宽度 640、ResizeObserver 回调前先绘制。改为 layout effect 同步量容器宽度，量到前只渲染等高占位；连续 3 次矩阵复跑通过。
 7. **首屏预算只剩 2 kB**：登录页改用受控表单 + 原生校验，不再加载 `schemas` 与 RHF；首屏从 227.96 kB 降到 189.83 kB，余量 40.17 kB。登录行为由单测与两轮 E2E 锁住。
+8. **可访问性自动扫描缺位**：接入 `@axe-core/playwright`，13 个快照覆盖登录、五个核心页面明暗与设置抽屉。首次扫描发现 `muted-foreground` 4.34:1、`destructive` 4.0:1 与搜索按钮可访问名不匹配，已修到 0 违规。
 
 ### 仍需关注
 
-1. **可访问性自动扫描仍缺位**：axe / Lighthouse 未进 CI；`docs/A11Y.md` §3 的已知项（图表无等价数据表、无高对比主题、`muted-foreground` 约 4.6:1）还在。
+1. **自动扫描不等于全量审计**：axe 只覆盖 WCAG 2.1 A/AA 的可机器判定部分；读屏语义、键盘顺序、200% 缩放、WCAG 2.2 目标尺寸仍需人工与下一轮规则。`docs/A11Y.md` §3 的图表等价数据表、无高对比主题也还在。
 2. **分享元信息**：`index.html` 只有 `description`，没有 `theme-color` 与 OG/Twitter 卡片；演示站分享出去只有默认标题。
 3. **会话存储**：token 在 localStorage，是 SPA 骨架的通行做法，但接真实后端时要评估 XSS 面；更高安全等级应换 httpOnly Cookie + CSRF。
 
@@ -52,21 +54,23 @@
 
 ### 第二层：浏览器回归（已落地）
 
-CI 用 Playwright 自带 Chromium，本机可加跑 Edge，针对三类 jsdom 测不到的行为：
+CI 用 Playwright 自带 Chromium，本机可加跑 Edge，针对四类 jsdom 测不到的行为：
 
 1. 登录 → 工作台 → 退出登录；
 2. 375/390 × 侧边/顶部 × 明暗 × 6 路由，断言 `document.documentElement.scrollWidth <= innerWidth`；
-3. 命令面板、设置抽屉、移动导航打开/关闭后的焦点落点。
+3. 命令面板、设置抽屉、移动导航打开/关闭后的焦点落点；
+4. 登录、五个核心页面明暗共 13 个 axe WCAG 2.1 A/AA 快照。
 
-已作为独立 CI job：构建后起 `vite preview` 再跑，约增加 1–2 分钟；失败上传 HTML 报告与 trace。没有直接把 `/tmp` 的 CDP 脚本搬进仓库——它绑定 macOS Edge 路径、固定调试端口和本机 profile，团队与 CI 都不可复现。
+已作为独立 CI job：构建后起 `vite preview` 再跑，约增加 2–3 分钟；失败上传 HTML 报告与 trace。没有直接把 `/tmp` 的 CDP 脚本搬进仓库——它绑定 macOS Edge 路径、固定调试端口和本机 profile，团队与 CI 都不可复现。
 
 ## 4. 这次没覆盖的
 
 - 真机 iOS/Android 与 Safari/Firefox 兼容性
-- Lighthouse 性能分数与 axe 全量规则
+- WCAG 2.2 AA、axe best-practice 规则、人工读屏与 200% 缩放
+- Lighthouse 性能分数（只做报告，不做分数门禁）
 - 真实后端联调（当前全是内存 Mock）
 - 依赖许可证清单
 
 ## 5. 一句话判断
 
-**可以按「生产级骨架 v0.1」继续用，也可以对外展示 M9 完成**；首屏余量回到 40 kB，浏览器回归已进入 CI，并用本机 Edge 复跑通过。下一步做 axe 自动扫描，再评估依赖大版本。
+**可以按「生产级骨架 v0.1」继续用，也可以对外展示 M10 完成**；首屏余量 40 kB，浏览器回归与 axe 门禁都已进入 CI，并用本机 Edge 复跑通过。下一步评估 `react-table` 大版本、WCAG 2.2 与人工读屏。

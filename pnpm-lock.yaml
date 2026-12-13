@@ -61,6 +61,9 @@ dependencies:
     version: 5.1.0(@types/react@19.3.3)(react@19.3.1)
 
 devDependencies:
+  '@axe-core/playwright':
+    specifier: 4.14.1
+    version: 4.14.1(playwright-core@1.66.0)
   '@commitlint/cli':
     specifier: ^21.3.0
     version: 21.3.0(typescript@7.0.2)
@@ -129,6 +132,16 @@ packages:
 
   /@adobe/css-tools@4.5.0:
     resolution: {integrity: sha512-6OzddxPio9UiWTCemp4N8cYLV2ZN1ncRnV1cVGtve7dhPOtRkleRyx32GQCYSwDYgaHU3USMm84tNsvKzRCa1Q==}
+    dev: true
+
+  /@axe-core/playwright@4.14.1(playwright-core@1.66.0):
+    resolution: {integrity: sha512-cSN1ijrWLnlOof22sPN4RtWGSoPpt7GzOVyOKomyhnPsy1fPNoRdBiJAUziuCRs8KoK50kKufiMUFt7itAuwOg==}
+    engines: {node: '>=22.12.0'}
+    peerDependencies:
+      playwright-core: '>= 1.0.0'
+    dependencies:
+      axe-core: 4.14.1
+      playwright-core: 1.66.0
     dev: true
 
   /@babel/code-frame@7.29.17:
@@ -3188,6 +3201,11 @@ packages:
   /atomically@1.7.0:
     resolution: {integrity: sha512-Xcz9l0z7y9yQ9rdDaxlmaI4uJHf/T8g9hOEzJcsEqX2SjCj4J20uK7+ldkDHMbpJDK76wF7xEIgxc/vSlsfw5w==}
     engines: {node: '>=10.12.0'}
+    dev: true
+
+  /axe-core@4.14.1:
+    resolution: {integrity: sha512-FHfa+lmNjQZfJz1q8wKqIDwC6DExcHt/pkjNQb09a3NPjCKg2rhu5qb2S4r76ASyFNNtuFooJpZe37OgudVGtQ==}
+    engines: {node: '>=4'}
     dev: true
 
   /balanced-match@4.0.4:
