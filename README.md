@@ -20,7 +20,7 @@
 
 ## 状态
 
-**M8 多页签 + M9 首屏拆包 + M10 可访问性扫描 + react-table v9 升级完成**：M0–M10.1 的布局、鉴权、RBAC、表格底座、工作台、命令面板、顶栏工具组、多页签、首屏预算与 axe 门禁已就绪；贡献指南、Issue/PR 模板、Dependabot、GitHub Pages 部署已落地。浏览器回归（Playwright）已落地。v0.2 已完成 react-table v9 升级与 WCAG 2.2 收口；剩余人工读屏抽查、200% 缩放与 Lighthouse 报告。
+**M8 多页签 + M9 首屏拆包 + M10–M12 可访问性收口 + react-table v9 升级完成**：M0–M12 的布局、鉴权、RBAC、表格底座、工作台、命令面板、顶栏工具组、多页签、首屏预算、axe 门禁与图表数据表已就绪；贡献指南、Issue/PR 模板、Dependabot、GitHub Pages 部署已落地。浏览器回归（Playwright）已落地。v0.2 已完成 react-table v9 升级与 WCAG 2.2 收口；剩余人工读屏抽查、200% 缩放与 Lighthouse 报告。
 
 规划见 [docs/ROADMAP.md](docs/ROADMAP.md)，写法约定见 [docs/CODE_STYLE.md](docs/CODE_STYLE.md)，可访问性口径见 [docs/A11Y.md](docs/A11Y.md)，部署见 [docs/DEPLOY.md](docs/DEPLOY.md)，贡献流程见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
@@ -42,6 +42,8 @@
 | M9 首屏拆包     | ✅   |
 | M10 可访问性    | ✅   |
 | M10.1 目标尺寸  | ✅   |
+| M11 WCAG 2.2    | ✅   |
+| M12 图表数据表  | ✅   |
 
 ## 快速开始
 

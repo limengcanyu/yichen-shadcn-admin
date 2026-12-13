@@ -1,6 +1,7 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react'
 
 import type { TrendPoint } from '@/api/metrics'
+import { TrendDataTable } from '@/features/dashboard/components/trend-data-table'
 import { cn } from '@/lib/utils'
 
 const HEIGHT = 200
@@ -163,6 +164,8 @@ export function TrendChart({ points, className }: TrendChartProps) {
           ) : null,
         )}
       </div>
+
+      <TrendDataTable points={points} period={period} />
     </div>
   )
 }

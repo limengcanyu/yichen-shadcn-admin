@@ -58,21 +58,21 @@ const activities = [
   { text: '新用户 李明 通过邀请链接加入', time: '26 分钟前' },
   { text: '角色「运营」新增 3 个页面权限', time: '1 小时前' },
   { text: '数据导出任务「订单明细」已完成', time: '3 小时前' },
-  { text: '系统更新到 v0.1.0，完成视觉层重构', time: '昨天 18:20' },
+  { text: '系统更新到 v0.2.0，完成图表数据表与可访问性收口', time: '昨天 18:20' },
 ]
 
 const milestones = [
   { label: 'M0 骨架', done: true },
   { label: 'M1 布局壳', done: true },
-  { label: 'M1.5 视觉层', done: true },
-  { label: 'M1.6 外观', done: true },
-  { label: 'M1.7 导航布局', done: true },
-  { label: 'M1.8 样板页', done: true },
   { label: 'M2 鉴权', done: true },
   { label: 'M3 表格底座', done: true },
   { label: 'M4 用户管理', done: true },
   { label: 'M5 角色与菜单', done: true },
   { label: 'M6 体验层', done: true },
+  { label: 'M7 开源化', done: true },
+  { label: 'M8 多页签', done: true },
+  { label: 'M9 首屏预算', done: true },
+  { label: 'M10–M12 可访问性', done: true },
 ]
 
 const RANGE_OPTIONS: { value: MetricRange; label: string }[] = [
