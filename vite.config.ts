@@ -7,8 +7,9 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   build: {
-    // 主包是 React + 路由 + Query + 壳层 Radix 原语，gzip 178 kB；原始体积会超过默认 500 kB 提示线
-    chunkSizeWarningLimit: 600,
+    // 主包是 React + 路由 + Query + 壳层 Radix 原语，gzip 约 184 kB、原始 584 kB；
+    // 阈值留约 10% 余量，再往上就应该先拆 vendor 而不是继续抬阈值
+    chunkSizeWarningLimit: 650,
   },
   resolve: {
     alias: {
