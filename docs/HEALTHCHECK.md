@@ -1,6 +1,6 @@
 # 全量体检报告 · 2026-12-13（M10 axe 门禁后）
 
-> 对象：`yichen-shadcn-admin` @ `b8b8fbf`（main 与 origin 同步）
+> 对象：`yichen-shadcn-admin` @ `6d4c69f`（M10 功能提交；后续文档同步不改变结论）
 > 方法：全量脚本 + 依赖审计 + 生产构建 + 8 条路由运行时冒烟 + 48 组响应式矩阵 + 键盘焦点审计 + 13 个 axe WCAG 2.1 A/AA 快照
 > 结论：**工程底子健康，没有阻塞性缺陷**；测试稳定性、发布口径与首屏预算问题均已处理，axe 可访问性扫描已进入 CI，浏览器回归用本机 Edge 复跑通过。
 
@@ -23,7 +23,7 @@
 | 浏览器回归 | `pnpm test:e2e` / `pnpm test:e2e:edge`（Chromium + Edge）         | 两轮均 20 例全过；48 组响应式矩阵 0 横向溢出             |
 | 可访问性   | `pnpm test:e2e:a11y`（axe，WCAG 2.1 A/AA）                        | 13 个快照 0 违规；两轮均通过                             |
 | 代码异味   | `any` / `ts-ignore` / `TODO` / `dangerouslySetInnerHTML` / `eval` | 均 0 处；仅错误边界有 1 处 `console.error`               |
-| 提交与 CI  | `git log` + Actions API                                           | `b8b8fbf` 的 CI 与 Deploy 均 success；线上 Demo 返回 200 |
+| 提交与 CI  | `git log` + Actions 页面                                          | `6d4c69f` 的 CI 与 Deploy 均 success；线上 Demo 返回 200 |
 
 ## 2. 发现与处理
 
