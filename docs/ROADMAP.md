@@ -179,6 +179,6 @@ yichen-shadcn-admin/
 
 待做：
 
-5. 依赖大版本评估：`@tanstack/react-table` 8 → 9（先看 `DataTable` 封装层）
+5. `@tanstack/react-table` 8 → 9：已评估，v9 换成 `AppTable`/`useAppTable` 的新 API，不是 drop-in，暂留 v8，排到 v0.2
 6. 可选：可访问性自动扫描接进 CI（跑得起 Lighthouse/axe 的环境）
 7. 打首个 tag（`v0.1.0`）并补 release notes

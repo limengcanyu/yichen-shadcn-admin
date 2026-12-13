@@ -10,6 +10,10 @@ updates:
       minor-and-patch:
         patterns: ['*']
         update-types: ['minor', 'patch']
+    ignore:
+      # v9 是重写版 API（AppTable/useAppTable），DataTable 底座需要整体迁移，排在 v0.2
+      - dependency-name: '@tanstack/react-table'
+        update-types: ['version-update:semver-major']
 
   - package-ecosystem: github-actions
     directory: /
