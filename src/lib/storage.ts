@@ -24,7 +24,9 @@ export const safeStorage: StateStorage = {
   getItem: (name) => {
     if (canUseWebStorage()) {
       try {
-        return window.localStorage.getItem(name)
+        const value = window.localStorage.getItem(name)
+        // 写入曾经失败（配额满）时值只在内存里，这里必须回落，否则写成功过、读却是 null
+        if (value !== null) return value
       } catch {
         // 读也可能抛（部分浏览器的隐私设置），落到内存兜底
       }
@@ -35,6 +37,8 @@ export const safeStorage: StateStorage = {
     if (canUseWebStorage()) {
       try {
         window.localStorage.setItem(name, value)
+        // 写成功就不需要内存副本，避免降级期间的旧值在下次读时干扰
+        memoryStorage.delete(name)
         return
       } catch {
         // 配额满或隐私模式：继续写内存，页面不报错

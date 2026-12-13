@@ -1,3 +1,5 @@
+import { safeStorage } from '@/lib/storage'
+
 /**
  * 命令面板的「最近访问」。
  *
@@ -11,8 +13,9 @@ const MAX_RECENT_PAGES = 5
 
 export function readRecentPages(): string[] {
   try {
-    const raw = window.localStorage.getItem(RECENT_PAGES_KEY)
-    if (!raw) return []
+    const raw = safeStorage.getItem(RECENT_PAGES_KEY)
+    // StateStorage 的签名允许返回 Promise（异步 storage 场景），这里只接同步字符串
+    if (typeof raw !== 'string' || !raw) return []
     const parsed: unknown = JSON.parse(raw)
     if (!Array.isArray(parsed)) return []
     return parsed
@@ -32,7 +35,7 @@ export function pushRecentPage(path: string): void {
       0,
       MAX_RECENT_PAGES,
     )
-    window.localStorage.setItem(RECENT_PAGES_KEY, JSON.stringify(next))
+    safeStorage.setItem(RECENT_PAGES_KEY, JSON.stringify(next))
   } catch {
     // 隐私模式下写不进去也不该阻断导航
   }
