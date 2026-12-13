@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import type { ColumnDef } from '@tanstack/react-table'
+import type { DataTableColumnDef } from '@/components/common/data-table/table-features'
 import { Plus, RotateCcw, Search } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router'
@@ -196,7 +196,7 @@ export function UserListPage() {
 
   const isRowBusy = statusMutation.isPending || deleteMutation.isPending
 
-  const columns = useMemo<ColumnDef<UserRecord, unknown>[]>(
+  const columns = useMemo<DataTableColumnDef<UserRecord>[]>(
     () => [
       {
         id: 'name',

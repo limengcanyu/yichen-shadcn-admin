@@ -1,6 +1,6 @@
 import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import type { ColumnDef } from '@tanstack/react-table'
+import type { DataTableColumnDef } from '@/components/common/data-table/table-features'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { DataTable } from '@/components/common/data-table/data-table'
@@ -22,7 +22,7 @@ const rows: Row[] = [
   { id: 'r3', name: '王砚', email: 'wangyan@yichen.local' },
 ]
 
-const columns: ColumnDef<Row, unknown>[] = [
+const columns: DataTableColumnDef<Row>[] = [
   { id: 'name', accessorKey: 'name', header: '用户', meta: { label: '用户' } },
   { id: 'email', accessorKey: 'email', header: '邮箱', meta: { label: '邮箱' } },
 ]
@@ -46,7 +46,7 @@ function makeTable(overrides: Partial<Parameters<typeof DataTable<Row>>[0]> = {}
 
 describe('DataTable', () => {
   it('声明 sticky 的列在表头与单元格上都固定，且自带不透明底色', () => {
-    const stickyColumns: ColumnDef<Row, unknown>[] = [
+    const stickyColumns: DataTableColumnDef<Row>[] = [
       ...columns,
       { id: 'actions', header: '操作', cell: () => '⋯', meta: { label: '操作', sticky: 'right' } },
     ]
@@ -129,7 +129,7 @@ describe('DataTable', () => {
 
   it('可排序表头把点击交给页面，并按当前状态标注 aria-sort', async () => {
     const onSort = vi.fn()
-    const sortableColumns: ColumnDef<Row, unknown>[] = [
+    const sortableColumns: DataTableColumnDef<Row>[] = [
       {
         id: 'name',
         accessorKey: 'name',
@@ -169,7 +169,7 @@ describe('DataTable 树形模式', () => {
     { id: 'n3', title: '用户管理', parentId: 'd2' },
   ]
 
-  const treeColumns: ColumnDef<TreeRow, unknown>[] = [
+  const treeColumns: DataTableColumnDef<TreeRow>[] = [
     { id: 'title', accessorKey: 'title', header: '名称', meta: { label: '名称', indent: true } },
   ]
 

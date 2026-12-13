@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import type { ColumnDef } from '@tanstack/react-table'
+import type { DataTableColumnDef } from '@/components/common/data-table/table-features'
 import { Pencil, Plus, Search, Trash2 } from 'lucide-react'
 import { useCallback, useMemo, useState, type FormEvent } from 'react'
 import { toast } from 'sonner'
@@ -135,7 +135,7 @@ export function RoleListPage() {
     setFormOpen(true)
   }, [])
 
-  const columns = useMemo<ColumnDef<RoleRecord, unknown>[]>(
+  const columns = useMemo<DataTableColumnDef<RoleRecord>[]>(
     () => [
       {
         id: 'name',
