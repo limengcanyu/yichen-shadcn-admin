@@ -1,12 +1,14 @@
 import {
   flexRender,
   getCoreRowModel,
+  getExpandedRowModel,
   useReactTable,
   type ColumnDef,
+  type ExpandedState,
   type RowData,
   type RowSelectionState,
 } from '@tanstack/react-table'
-import { X } from 'lucide-react'
+import { ChevronRight, X } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
 
 import type { SortState } from '@/api/types'
@@ -32,6 +34,11 @@ declare module '@tanstack/react-table' {
      * 操作列用它在窄屏/多列时保持可点，不用拖到最后才看见。
      */
     sticky?: 'right'
+    /**
+     * 树形表格的「名称列」：按层级做缩进。
+     * 展开箭头在独立的展开列里，这一列只负责把文字推到正确的缩进位置。
+     */
+    indent?: boolean
   }
 }
 
@@ -67,6 +74,13 @@ export interface DataTableProps<TData extends RowData> {
   bulkActions?: (rows: TData[]) => ReactNode
   /** 表格最小宽度，窄屏时整块横向滚动，而不是把列挤成一团 */
   minWidth?: string
+  /**
+   * 树形表格：返回该行的子行。
+   * 传了它就自动带出展开列与「默认全部展开」的行为；不传则是普通平铺表格。
+   */
+  getSubRows?: (row: TData) => TData[] | undefined
+  /** 隐藏底部分页条：数据本身已经是树、条数不多时用 */
+  hidePagination?: boolean
   className?: string
 }
 
@@ -99,15 +113,49 @@ export function DataTable<TData extends RowData>({
   enableSelection = false,
   bulkActions,
   minWidth = '720px',
+  getSubRows,
+  hidePagination = false,
   className,
 }: DataTableProps<TData>) {
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({})
+  // 只记「收起了哪些行」：菜单是异步来的，记展开集合会让后到的行默认折叠
+  const [collapsed, setCollapsed] = useState<Record<string, boolean>>({})
 
   // 数据变少（筛选后停在高页码）时兜底修正，避免用户看到「第 5 / 1 页」的空表
   const safePage = clampPage(page, total, pageSize)
 
   const tableColumns = useMemo<ColumnDef<TData, unknown>[]>(() => {
-    if (!enableSelection) return columns
+    const expandColumn: ColumnDef<TData, unknown> | null = getSubRows
+      ? {
+          id: '__expand',
+          header: () => null,
+          cell: ({ row }) =>
+            row.getCanExpand() ? (
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label={row.getIsExpanded() ? '收起子项' : '展开子项'}
+                aria-expanded={row.getIsExpanded()}
+                onClick={() =>
+                  setCollapsed((current) => ({ ...current, [row.id]: !current[row.id] }))
+                }
+              >
+                <ChevronRight
+                  className={cn('size-4 transition-transform', row.getIsExpanded() && 'rotate-90')}
+                  aria-hidden="true"
+                />
+              </Button>
+            ) : null,
+          enableSorting: false,
+          enableHiding: false,
+          size: 36,
+        }
+      : null
+
+    const withExpand = (list: ColumnDef<TData, unknown>[]) =>
+      expandColumn ? [expandColumn, ...list] : list
+
+    if (!enableSelection) return withExpand(columns)
 
     const selectionColumn: ColumnDef<TData, unknown> = {
       id: '__select',
@@ -136,8 +184,23 @@ export function DataTable<TData extends RowData>({
       size: 40,
     }
 
-    return [selectionColumn, ...columns]
-  }, [columns, enableSelection])
+    return withExpand([selectionColumn, ...columns])
+  }, [columns, enableSelection, getSubRows])
+
+  // 树形的展开状态：默认全展开，只把用户收起过的行标成 false。
+  // TanStack 的展开模型只在 expanded 非空时才铺开子行，所以这里要显式列出全部 id。
+  const expandedState = useMemo<ExpandedState>(() => {
+    if (!getSubRows) return {}
+    const out: Record<string, boolean> = {}
+    const walk = (list: TData[] | undefined) => {
+      for (const row of list ?? []) {
+        out[getRowId(row)] = collapsed[getRowId(row)] !== true
+        walk(getSubRows(row))
+      }
+    }
+    walk(data)
+    return out
+  }, [data, getSubRows, getRowId, collapsed])
 
   const tableSorting = useMemo(
     () => (sorting ? [{ id: sorting.id, desc: sorting.direction === 'desc' }] : []),
@@ -150,10 +213,14 @@ export function DataTable<TData extends RowData>({
     data: data ?? [],
     columns: tableColumns,
     getRowId,
-    state: { rowSelection, sorting: tableSorting },
+    state: { rowSelection, sorting: tableSorting, expanded: expandedState },
     enableRowSelection: enableSelection,
     onRowSelectionChange: setRowSelection,
     getCoreRowModel: getCoreRowModel(),
+    getSubRows,
+    getExpandedRowModel: getExpandedRowModel(),
+    // 展开状态由上面的 expandedState 决定，不让 TanStack 在数据变化时自己重置
+    autoResetExpanded: false,
     // 分页与排序都由服务端完成，这里只提供交互状态
     manualPagination: true,
     manualSorting: true,
@@ -197,6 +264,7 @@ export function DataTable<TData extends RowData>({
                       'px-4 py-3 font-medium text-muted-foreground',
                       // 复选框列不参与自动分配宽度，否则会被撑成最宽的一列
                       header.column.id === '__select' && 'w-10 pr-0',
+                      header.column.id === '__expand' && 'w-9 pr-0',
                       // 固定列必须自带不透明背景，否则滚动内容会从下方穿过去
                       header.column.columnDef.meta?.sticky === 'right' &&
                         'sticky right-0 z-10 border-l bg-card',
@@ -223,11 +291,18 @@ export function DataTable<TData extends RowData>({
                     className={cn(
                       'px-4 py-3 align-middle',
                       cell.column.id === '__select' && 'w-10 pr-0',
+                      cell.column.id === '__expand' && 'w-9 pr-0',
                       cell.column.columnDef.meta?.sticky === 'right' &&
                         'sticky right-0 z-10 border-l bg-card transition-colors group-hover:bg-muted/50 group-data-[state=selected]:bg-muted/60',
                     )}
                   >
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                    {cell.column.columnDef.meta?.indent ? (
+                      <div style={{ paddingLeft: `${row.depth * 1.25}rem` }}>
+                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                      </div>
+                    ) : (
+                      flexRender(cell.column.columnDef.cell, cell.getContext())
+                    )}
                   </td>
                 ))}
               </tr>
@@ -273,7 +348,7 @@ export function DataTable<TData extends RowData>({
 
       {renderBody()}
 
-      {!isLoading && !error && (
+      {!isLoading && !error && !hidePagination && (
         <DataTablePagination
           page={safePage}
           pageSize={pageSize}

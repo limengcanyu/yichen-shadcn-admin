@@ -153,3 +153,86 @@ describe('DataTable', () => {
     expect(onSort).toHaveBeenCalledWith('name')
   })
 })
+
+describe('DataTable 树形模式', () => {
+  interface TreeRow {
+    id: string
+    title: string
+    parentId: string | null
+  }
+
+  const treeRows: TreeRow[] = [
+    { id: 'd1', title: '总览', parentId: null },
+    { id: 'n1', title: '工作台', parentId: 'd1' },
+    { id: 'n2', title: '样式指南', parentId: 'd1' },
+    { id: 'd2', title: '系统管理', parentId: null },
+    { id: 'n3', title: '用户管理', parentId: 'd2' },
+  ]
+
+  const treeColumns: ColumnDef<TreeRow, unknown>[] = [
+    { id: 'title', accessorKey: 'title', header: '名称', meta: { label: '名称', indent: true } },
+  ]
+
+  const getSubRows = (row: TreeRow) => treeRows.filter((child) => child.parentId === row.id)
+
+  function makeTreeTable(overrides: Partial<Parameters<typeof DataTable<TreeRow>>[0]> = {}) {
+    return (
+      <DataTable<TreeRow>
+        columns={treeColumns}
+        data={treeRows.filter((row) => row.parentId === null)}
+        total={2}
+        page={1}
+        pageSize={20}
+        sorting={null}
+        onPageChange={() => {}}
+        onPageSizeChange={() => {}}
+        getRowId={(row) => row.id}
+        getSubRows={getSubRows}
+        hidePagination
+        {...overrides}
+      />
+    )
+  }
+
+  it('默认展开全部层级，并按 depth 做缩进', () => {
+    render(makeTreeTable())
+
+    expect(screen.getByText('工作台')).toBeInTheDocument()
+    expect(screen.getByText('样式指南')).toBeInTheDocument()
+    expect(screen.getByText('用户管理')).toBeInTheDocument()
+
+    // 名称列按 depth 缩进：一级 0，二级 1.25rem
+    expect(screen.getByText('工作台').style.paddingLeft).toBe('1.25rem')
+    expect(screen.getByText('总览').style.paddingLeft).toBe('0rem')
+  })
+
+  it('点箭头收起父级后子行消失，再点展开回来', async () => {
+    const user = userEvent.setup()
+    render(makeTreeTable())
+
+    await user.click(screen.getAllByRole('button', { name: '收起子项' })[0]!)
+
+    expect(screen.queryByText('工作台')).not.toBeInTheDocument()
+    expect(screen.queryByText('样式指南')).not.toBeInTheDocument()
+    // 另一个目录不受影响
+    expect(screen.getByText('用户管理')).toBeInTheDocument()
+
+    await user.click(screen.getAllByRole('button', { name: '展开子项' })[0]!)
+    expect(screen.getByText('工作台')).toBeInTheDocument()
+  })
+
+  it('叶子行没有展开箭头，且 hidePagination 时底部没有分页条', () => {
+    render(makeTreeTable())
+
+    // 两个目录各一个箭头，三个叶子没有
+    expect(screen.getAllByRole('button', { name: '收起子项' })).toHaveLength(2)
+    expect(screen.queryByText(/第 1-\d+ 条/)).not.toBeInTheDocument()
+  })
+
+  it('不传 getSubRows 时保持平铺，不出现展开列', () => {
+    render(makeTable())
+
+    expect(screen.queryByRole('button', { name: '收起子项' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: '展开子项' })).not.toBeInTheDocument()
+  })
+})

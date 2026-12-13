@@ -9,6 +9,7 @@ import { AppShell } from '@/components/layout/app-shell'
 import { LoginPage } from '@/features/auth/pages/login'
 import { OverviewPage } from '@/features/dashboard/pages/overview'
 import { StyleguidePage } from '@/features/styleguide/pages/styleguide'
+import { MenuListPage } from '@/features/system/menus/pages/menu-list'
 import { RoleListPage } from '@/features/system/roles/pages/role-list'
 import { UserListPage } from '@/features/system/users/pages/user-list'
 
@@ -77,6 +78,15 @@ export const routes: RouteObject[] = [
               </RequirePermission>
             ),
             handle: { title: '角色管理' } satisfies RouteHandle,
+          },
+          {
+            path: 'menus',
+            element: (
+              <RequirePermission path="/system/menus">
+                <MenuListPage />
+              </RequirePermission>
+            ),
+            handle: { title: '菜单管理' } satisfies RouteHandle,
           },
         ],
       },

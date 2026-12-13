@@ -294,3 +294,12 @@ api/mock/user-db.ts   // 改：role: string → roleId: string
 - 用户与角色是单角色 `roleId`，不做多角色并集
 - 权限只存叶子菜单 id，父级三态由 `deriveCheckStates` 现算
 - 「菜单 path 必须在路由表里」用一条单测守，不做运行时校验（见 §4）
+
+## 15. 实现记录（M5.5 / M5.6）
+
+- **角色管理**（`fd2759d`）：列表默认每页 10 条、操作列 sticky；内置角色只读且不给删除按钮；空权限保存要连点两次才放行；改的是当前账号的角色时同时失效 `MY_MENUS_QUERY_KEY`，侧边栏即时同步。抽屉改成「按角色 key 重新挂载」，默认值直接由 props 得来，不再在 effect 里 `reset()`。
+- **菜单管理**：树形列表复用 DataTable，`getSubRows` 默认全展开、只记「收起过哪些行」；目录行才有「下新建」；删除带子项的目录直接禁用确认；路径冲突（40905/40001）落回路径字段。
+- **DataTable 扩展**：新增 `getSubRows`、`hidePagination` 与列 `meta.indent`；展开列固定在首列，缩进只作用于名称列，操作列仍 sticky right。树形模式默认关闭，M3/M4 的表格行为不变。
+- **一致性单测**：`src/api/mock/menu-db.test.ts` 用 `matchRoutes(routes, path)` 校验每个菜单页都有对应路由，配了菜单却没页面会直接红。
+- **体积**：M5 收尾时 gzip 260.07 kB（预算 300 kB），路由懒加载仍按计划留到 M6。
+- **顺带修复**：权限树原先记「展开了哪些目录」，菜单异步到达时首屏 items 为空，导致整棵树默认折叠；改成记「收起了哪些」。

@@ -125,6 +125,26 @@ interface DemoRow {
 }
 
 /** 表格示例数据：只为展示行高、hover、斑马线缺失（不用斑马线）与数字对齐 */
+interface DemoMenuRow {
+  id: string
+  parentId: string | null
+  title: string
+  path: string
+}
+
+const demoMenuRows: DemoMenuRow[] = [
+  { id: 'dm_overview', parentId: null, title: '总览', path: '（分组）' },
+  { id: 'dm_dashboard', parentId: 'dm_overview', title: '工作台', path: '/' },
+  { id: 'dm_system', parentId: null, title: '系统管理', path: '（分组）' },
+  { id: 'dm_users', parentId: 'dm_system', title: '用户管理', path: '/system/users' },
+  { id: 'dm_roles', parentId: 'dm_system', title: '角色管理', path: '/system/roles' },
+]
+
+const demoMenuColumns: ColumnDef<DemoMenuRow, unknown>[] = [
+  { id: 'title', accessorKey: 'title', header: '名称', meta: { label: '名称', indent: true } },
+  { id: 'path', accessorKey: 'path', header: '路径', meta: { label: '路径' } },
+]
+
 const demoRows: DemoRow[] = [
   { id: 'd1', name: '林山', role: '超级管理员', note: '2026-12-12 09:14' },
   { id: 'd2', name: '陈默', role: '运营', note: '2026-12-12 08:02' },
@@ -290,6 +310,31 @@ export function StyleguidePage() {
             <li>· 分页、排序、筛选一律走接口参数，组件不接管数据</li>
             <li>· 三态：骨架屏只在首次加载出现，翻页只降透明度，失败给重试</li>
             <li>· 可排序列的表头是三态按钮（升 → 降 → 取消），并带 aria-sort</li>
+          </ul>
+        </SectionCard>
+
+        <SectionCard
+          title="树形表格"
+          description="同一个 DataTable：传 getSubRows 就多出展开列，默认全展开，收起状态不跟数据刷新一起丢"
+        >
+          <DataTable<DemoMenuRow>
+            columns={demoMenuColumns}
+            data={demoMenuRows.filter((row) => row.parentId === null)}
+            total={demoMenuRows.length}
+            page={1}
+            pageSize={20}
+            sorting={null}
+            onPageChange={() => {}}
+            onPageSizeChange={() => {}}
+            getRowId={(row) => row.id}
+            getSubRows={(row) => demoMenuRows.filter((child) => child.parentId === row.id)}
+            hidePagination
+            minWidth="420px"
+            className="shadow-none"
+          />
+          <ul className="mt-3 space-y-1.5 text-xs text-muted-foreground">
+            <li>· 树形只影响展示，增删改仍由页面发起，组件不接管数据</li>
+            <li>· 层级缩进挂在名称列的 meta.indent 上，操作列依旧固定在右侧</li>
           </ul>
         </SectionCard>
 
