@@ -1,15 +1,22 @@
-import { CircleDollarSign, Clock3, Eye, Users } from 'lucide-react'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { CircleDollarSign, Clock3, Eye, FlaskConical, Users } from 'lucide-react'
+import { useState } from 'react'
 
+import { fetchOverviewMetrics, type MetricRange } from '@/api/metrics'
+import { mockToggles } from '@/api/mock/toggles'
 import { PageHeader } from '@/components/common/page-header'
 import { SectionCard } from '@/components/common/section-card'
 import { StatCard } from '@/components/common/stat-card'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { TrendChart } from '@/features/dashboard/components/trend-chart'
+import { cn } from '@/lib/utils'
 
 /**
  * 工作台仪表盘。
  *
- * 数据全部是示例（页头有徽标），只用于展示版式：
- * KPI → 趋势 / 渠道 → 动态 / 进度。M6 接真实数据时按区块替换，版式与容器不动。
+ * KPI 仍是静态示例；趋势与来源走 `api/metrics`，切换范围时带 placeholderData，
+ * 图不会先塌成骨架再长回来。接真实数据只换接口实现，版式与容器不动。
  */
 const stats = [
   {
@@ -46,23 +53,6 @@ const stats = [
   },
 ]
 
-const trend = [
-  { label: '周一', value: 860 },
-  { label: '周二', value: 1240 },
-  { label: '周三', value: 980 },
-  { label: '周四', value: 1580 },
-  { label: '周五', value: 1360 },
-  { label: '周六', value: 1920 },
-  { label: '周日', value: 1740 },
-]
-
-const channels = [
-  { name: '直接访问', percent: 42 },
-  { name: '搜索引擎', percent: 28 },
-  { name: '社交媒体', percent: 18 },
-  { name: '外部链接', percent: 12 },
-]
-
 const activities = [
   { text: '管理员 修改了「用户管理」的菜单权限', time: '2 分钟前' },
   { text: '新用户 李明 通过邀请链接加入', time: '26 分钟前' },
@@ -79,17 +69,70 @@ const milestones = [
   { label: 'M1.7 导航布局', done: true },
   { label: 'M1.8 样板页', done: true },
   { label: 'M2 鉴权', done: true },
-  { label: 'M3 表格底座', done: false },
+  { label: 'M3 表格底座', done: true },
+  { label: 'M4 用户管理', done: true },
+  { label: 'M5 角色与菜单', done: true },
+  { label: 'M6 体验层', done: false },
 ]
 
+const RANGE_OPTIONS: { value: MetricRange; label: string }[] = [
+  { value: '7d', label: '近 7 天' },
+  { value: '30d', label: '近 30 天' },
+]
+
+function RangeSwitch({
+  value,
+  onChange,
+}: {
+  value: MetricRange
+  onChange: (range: MetricRange) => void
+}) {
+  return (
+    <div role="radiogroup" aria-label="统计范围" className="flex gap-1 rounded-md bg-muted p-0.5">
+      {RANGE_OPTIONS.map((option) => {
+        const active = option.value === value
+        return (
+          <button
+            key={option.value}
+            type="button"
+            role="radio"
+            aria-checked={active}
+            onClick={() => onChange(option.value)}
+            className={cn(
+              'h-7 rounded-sm px-2.5 text-xs transition-colors',
+              'focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+              active
+                ? 'bg-[var(--segment-active-bg)] font-medium text-foreground shadow-sm'
+                : 'text-muted-foreground hover:text-foreground',
+            )}
+          >
+            {option.label}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
 export function OverviewPage() {
-  const trendMax = Math.max(...trend.map((item) => item.value))
+  const [range, setRange] = useState<MetricRange>('7d')
+
+  const query = useQuery({
+    queryKey: ['overview-metrics', range],
+    queryFn: () => fetchOverviewMetrics(range),
+    placeholderData: keepPreviousData,
+  })
+
+  const metrics = query.data
+  const trendPoints = metrics?.trend ?? []
+  const channelShares = metrics?.channels ?? []
+  const periodLabel = range === '7d' ? '近 7 天' : '近 30 天'
 
   return (
     <div className="space-y-4">
       <PageHeader
         title="工作台"
-        description="版式示意，数据均为示例，接入后端后按区块替换。"
+        description="版式示意，KPI 为示例数据，趋势与来源走 Mock 接口。"
         actions={<Badge variant="secondary">示例数据</Badge>}
       />
 
@@ -102,44 +145,88 @@ export function OverviewPage() {
       <div className="grid gap-4 lg:grid-cols-3">
         <SectionCard
           title="访问趋势"
-          description="近 7 天访问量（示例数据）"
+          description={
+            metrics
+              ? `${periodLabel}共 ${metrics.total.toLocaleString('zh-CN')} 次访问`
+              : periodLabel
+          }
           variant="glass"
           className="lg:col-span-2"
+          actions={
+            <div className="flex items-center gap-1">
+              {import.meta.env.DEV && (
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label="模拟统计接口失败"
+                  title="演示用：让下一次统计请求失败"
+                  onClick={() => {
+                    mockToggles.failOverview = true
+                    void query.refetch()
+                  }}
+                >
+                  <FlaskConical className="size-3.5" aria-hidden="true" />
+                </Button>
+              )}
+              <RangeSwitch value={range} onChange={setRange} />
+            </div>
+          }
         >
-          <div className="flex h-40 items-end gap-2">
-            {trend.map((item) => (
-              <div key={item.label} className="flex h-full flex-1 flex-col items-center gap-2">
-                {/* 柱高按百分比算，父级必须有确定高度，所以这里 flex-1 撑满 */}
-                <div className="flex w-full flex-1 items-end">
-                  <div
-                    title={`${item.label} ${item.value} 次`}
-                    className="mx-auto w-full max-w-10 rounded-t-md bg-gradient-to-t from-[var(--accent-brand)]/35 to-[var(--accent-brand)] transition-opacity hover:opacity-80"
-                    style={{ height: `${Math.round((item.value / trendMax) * 100)}%` }}
-                  />
-                </div>
-                <span className="text-xs text-muted-foreground">{item.label}</span>
-              </div>
-            ))}
-          </div>
+          {query.isPending ? (
+            <div role="status" aria-live="polite" className="flex h-52 flex-col justify-end gap-2">
+              <div className="h-40 animate-pulse rounded-md bg-muted/60" />
+              <span className="sr-only">正在加载统计数据…</span>
+            </div>
+          ) : query.isError ? (
+            <div className="flex h-52 flex-col items-center justify-center gap-3 text-center">
+              <p className="text-sm text-muted-foreground">没能加载统计数据</p>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  // 重试时顺手关掉模拟失败，否则会一直失败，看起来像真的坏了
+                  mockToggles.failOverview = false
+                  void query.refetch()
+                }}
+              >
+                重试
+              </Button>
+            </div>
+          ) : (
+            <div className={cn('transition-opacity', query.isFetching && 'opacity-60')}>
+              <TrendChart points={trendPoints} />
+            </div>
+          )}
         </SectionCard>
 
-        <SectionCard title="来源渠道" description="访问占比（示例数据）" variant="glass">
-          <ul className="space-y-3">
-            {channels.map((channel) => (
-              <li key={channel.name} className="space-y-1.5">
-                <div className="flex items-center justify-between text-xs">
-                  <span>{channel.name}</span>
-                  <span className="text-muted-foreground tabular-nums">{channel.percent}%</span>
-                </div>
-                <div className="h-1.5 overflow-hidden rounded-full bg-muted">
-                  <div
-                    className="h-full rounded-full bg-[var(--accent-brand)]"
-                    style={{ width: `${channel.percent}%` }}
-                  />
-                </div>
-              </li>
-            ))}
-          </ul>
+        <SectionCard title="来源渠道" description={`${periodLabel}访问占比`} variant="glass">
+          {query.isPending ? (
+            <div className="space-y-3" role="status" aria-live="polite">
+              {[0, 1, 2, 3].map((row) => (
+                <div key={row} className="h-8 animate-pulse rounded-md bg-muted/60" />
+              ))}
+              <span className="sr-only">正在加载来源渠道…</span>
+            </div>
+          ) : query.isError ? (
+            <p className="py-10 text-center text-sm text-muted-foreground">数据暂不可用</p>
+          ) : (
+            <ul className="space-y-3">
+              {channelShares.map((channel) => (
+                <li key={channel.name} className="space-y-1.5">
+                  <div className="flex items-center justify-between text-xs">
+                    <span>{channel.name}</span>
+                    <span className="text-muted-foreground tabular-nums">{channel.percent}%</span>
+                  </div>
+                  <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+                    <div
+                      className="h-full rounded-full bg-[var(--accent-brand)]"
+                      style={{ width: `${channel.percent}%` }}
+                    />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
         </SectionCard>
       </div>
 

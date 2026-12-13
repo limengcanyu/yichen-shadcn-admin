@@ -1,0 +1,154 @@
+import { useEffect, useId, useRef, useState } from 'react'
+
+import type { TrendPoint } from '@/api/metrics'
+import { cn } from '@/lib/utils'
+
+const HEIGHT = 200
+const PADDING_Y = 18
+
+interface TrendChartProps {
+  points: TrendPoint[]
+  className?: string
+}
+
+/**
+ * 手写折线图。
+ *
+ * 不引图表库：这里只需要「一条折线 + 面积 + 峰值点」，一个 ECharts/Recharts
+ * 引进来就是 80 kB 起步，还会把首屏预算顶破。SVG 路径几十行就够。
+ *
+ * 为什么量宽度：`viewBox` 固定 + `preserveAspectRatio="none"` 会把圆点和文字
+ * 拉扁，用 ResizeObserver 拿真实宽度再按像素画，圆点才是圆的。
+ */
+export function TrendChart({ points, className }: TrendChartProps) {
+  const gradientId = useId()
+  const containerRef = useRef<HTMLDivElement>(null)
+  const [width, setWidth] = useState(640)
+
+  useEffect(() => {
+    const element = containerRef.current
+    if (!element) return
+
+    const observer = new ResizeObserver((entries) => {
+      const entry = entries[0]
+      if (!entry) return
+      setWidth(Math.max(entry.contentRect.width, 240))
+    })
+
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
+
+  if (points.length === 0) {
+    return <p className="py-16 text-center text-sm text-muted-foreground">这段时间没有数据</p>
+  }
+
+  const values = points.map((point) => point.value)
+  const max = Math.max(...values, 1)
+  const stepX = points.length > 1 ? width / (points.length - 1) : 0
+  const plotHeight = HEIGHT - PADDING_Y * 2
+
+  const coordinates = points.map((point, index) => ({
+    x: points.length > 1 ? index * stepX : width / 2,
+    y: HEIGHT - PADDING_Y - (point.value / max) * plotHeight,
+  }))
+
+  const linePath = coordinates
+    .map(({ x, y }, index) => `${index === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`)
+    .join(' ')
+  const areaPath = `${linePath} L${width.toFixed(1)},${HEIGHT} L0,${HEIGHT} Z`
+
+  const peak = points.reduce((best, point) => (point.value > best.value ? point : best), points[0]!)
+  const period = points.length === 7 ? '近 7 天' : `近 ${points.length} 天`
+  const summary = `${period}访问趋势：峰值${peak.label} ${peak.value} 次，区间 ${Math.min(...values)}–${max} 次`
+
+  const showDots = points.length <= 7
+  const lastCoordinate = coordinates[coordinates.length - 1]
+  const labelStep = points.length <= 7 ? 1 : Math.ceil(points.length / 6)
+
+  return (
+    <div className={cn('w-full', className)}>
+      <div ref={containerRef} className="relative w-full" style={{ height: HEIGHT + 16 }}>
+        <svg
+          role="img"
+          aria-label={summary}
+          width={width}
+          height={HEIGHT}
+          className="block overflow-visible"
+        >
+          <defs>
+            <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="var(--accent-brand)" stopOpacity="0.28" />
+              <stop offset="100%" stopColor="var(--accent-brand)" stopOpacity="0.02" />
+            </linearGradient>
+          </defs>
+
+          {/* 三条参考线：只做视觉节奏，不标刻度，具体数值靠 aria 与 hover 文案 */}
+          {[0, 0.5, 1].map((ratio) => {
+            const y = PADDING_Y + plotHeight * ratio
+            return (
+              <line
+                key={ratio}
+                x1={0}
+                x2={width}
+                y1={y}
+                y2={y}
+                stroke="currentColor"
+                strokeWidth={1}
+                className="text-border"
+                strokeDasharray="3 4"
+              />
+            )
+          })}
+
+          <path d={areaPath} fill={`url(#${gradientId})`} stroke="none" />
+          <path
+            d={linePath}
+            fill="none"
+            stroke="var(--accent-brand)"
+            strokeWidth={2}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+
+          {showDots &&
+            coordinates.map(({ x, y }, index) => {
+              const point = points[index]!
+              return (
+                <circle key={point.label + index} cx={x} cy={y} r={3} fill="var(--accent-brand)">
+                  <title>{`${point.label} ${point.value} 次`}</title>
+                </circle>
+              )
+            })}
+
+          {!showDots && lastCoordinate && (
+            <circle
+              cx={lastCoordinate.x}
+              cy={lastCoordinate.y}
+              r={3}
+              fill="var(--accent-brand)"
+              stroke="var(--background)"
+              strokeWidth={2}
+            />
+          )}
+        </svg>
+
+        {/* 横轴标签独立渲染成 HTML：SVG 文本在不同字号下基线不稳定 */}
+        {points.map((point, index) =>
+          index % labelStep === 0 || index === points.length - 1 ? (
+            <span
+              key={point.label + index}
+              className="absolute -translate-x-1/2 text-xs whitespace-nowrap text-muted-foreground"
+              style={{
+                left: `${(coordinates[index]!.x / width) * 100}%`,
+                top: HEIGHT - 2,
+              }}
+            >
+              {point.label}
+            </span>
+          ) : null,
+        )}
+      </div>
+    </div>
+  )
+}

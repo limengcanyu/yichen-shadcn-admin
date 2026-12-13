@@ -17,6 +17,8 @@ export const mockToggles = {
    * 用来验证「失败也要给反馈」这条：只测成功路径的话，toast 的错误分支通常永远没人点过。
    */
   failWrite: false,
+  /** 置 true 后工作台统计接口持续失败，用来验证图表的错误态与重试 */
+  failOverview: false,
   /** 模拟网络往返，保证 loading 态可见；测试里设 0 */
   latencyMs: 320,
 }
@@ -29,4 +31,9 @@ export function shouldFailList(): boolean {
 /** 本次写请求是否应该失败 */
 export function shouldFailWrite(): boolean {
   return mockToggles.failWrite
+}
+
+/** 本次统计请求是否应该失败 */
+export function shouldFailOverview(): boolean {
+  return mockToggles.failOverview
 }
