@@ -1,7 +1,16 @@
-import { X } from 'lucide-react'
-import { useEffect, useMemo, useRef } from 'react'
+import { ChevronsRight, RefreshCw, X, XCircle } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 
+import { useQueryClient } from '@tanstack/react-query'
+
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { useNavGroups } from '@/hooks/use-nav-menus'
 import { useTabsStore } from '@/hooks/use-tabs-store'
 import { HOME_PATH } from '@/lib/tabs'
@@ -22,6 +31,10 @@ export function TabsBar() {
   const tabs = useTabsStore((state) => state.tabs)
   const syncActive = useTabsStore((state) => state.syncActive)
   const close = useTabsStore((state) => state.close)
+  const closeOthers = useTabsStore((state) => state.closeOthers)
+  const closeRight = useTabsStore((state) => state.closeRight)
+  const refresh = useTabsStore((state) => state.refresh)
+  const queryClient = useQueryClient()
 
   const { pathname, search } = useLocation()
   const navigate = useNavigate()
@@ -29,6 +42,8 @@ export function TabsBar() {
   const activeRef = useRef<HTMLAnchorElement | null>(null)
   const linkRefs = useRef(new Map<string, HTMLAnchorElement>())
   const pendingFocus = useRef<string | null>(null)
+  const menuPath = useRef<string | null>(null)
+  const [menu, setMenu] = useState<{ path: string; x: number; y: number } | null>(null)
 
   // 地址变化时开签 / 更新 search；菜单未就绪前不开，避免拿不到标题和权限
   useEffect(() => {
@@ -59,10 +74,12 @@ export function TabsBar() {
   const visibleTabs = tabs.filter((tab) => meta.has(tab.path))
   if (visibleTabs.length === 0) return null
 
-  function handleClose(event: React.MouseEvent, path: string) {
-    event.preventDefault()
-    event.stopPropagation()
+  function goTo(path: string) {
+    const target = visibleTabs.find((tab) => tab.path === path)
+    navigate({ pathname: path, search: target?.search ?? '' })
+  }
 
+  function closeTab(path: string) {
     const wasActive = pathname === path
     const next = close(path)
     if (!wasActive) return
@@ -72,75 +89,207 @@ export function TabsBar() {
       navigate(HOME_PATH)
       return
     }
-
-    const target = visibleTabs.find((tab) => tab.path === next)
-    navigate({ pathname: next, search: target?.search ?? '' })
+    goTo(next)
   }
 
+  function openMenu(path: string, x: number, y: number) {
+    menuPath.current = path
+    setMenu({ path, x, y })
+  }
+
+  function handleMenuOpenChange(open: boolean) {
+    if (open) return
+    setMenu(null)
+    // 菜单关闭后焦点回到对应页签，而不是停在 1px 的定位锚点上
+    window.setTimeout(() => {
+      const path = menuPath.current
+      if (path) linkRefs.current.get(path)?.focus()
+    }, 0)
+  }
+
+  function runMenuAction(action: 'refresh' | 'close' | 'close-others' | 'close-right') {
+    const path = menu?.path
+    if (!path) return
+
+    if (action === 'refresh') {
+      // 只刷新页面数据，菜单是壳层配置，不跟着重取
+      void queryClient.invalidateQueries({
+        predicate: (query) => query.queryKey[0] !== 'menus',
+      })
+      refresh(path)
+      return
+    }
+
+    if (action === 'close') {
+      closeTab(path)
+      return
+    }
+
+    if (action === 'close-others') {
+      closeOthers(path)
+      if (pathname !== path) goTo(path)
+      return
+    }
+
+    const targetIndex = visibleTabs.findIndex((tab) => tab.path === path)
+    const activeIndex = visibleTabs.findIndex((tab) => tab.path === pathname)
+    closeRight(path)
+    if (activeIndex > targetIndex) goTo(path)
+  }
+
+  const menuTab = menu ? visibleTabs.find((tab) => tab.path === menu.path) : undefined
+  const menuIndex = menu ? visibleTabs.findIndex((tab) => tab.path === menu.path) : -1
+  const canCloseOthers = visibleTabs.some(
+    (tab) => tab.path !== HOME_PATH && tab.path !== menu?.path,
+  )
+
   return (
-    <nav
-      aria-label="已打开的页面"
-      className="sticky top-14 z-20 flex h-9 [scrollbar-width:none] items-stretch gap-1 overflow-x-auto border-b border-border/60 bar-panel px-2 [&::-webkit-scrollbar]:hidden"
-    >
-      {visibleTabs.map((tab) => {
-        const item = meta.get(tab.path)
-        if (!item) return null
+    <div className="sticky top-14 z-20 flex h-9 items-stretch border-b border-border/60 bar-panel">
+      <nav
+        aria-label="已打开的页面"
+        className="flex min-w-0 flex-1 [scrollbar-width:none] items-stretch gap-1 overflow-x-auto px-2 [&::-webkit-scrollbar]:hidden"
+      >
+        {visibleTabs.map((tab) => {
+          const item = meta.get(tab.path)
+          if (!item) return null
 
-        const Icon = item.icon
-        const active = pathname === tab.path
-        const closable = tab.path !== HOME_PATH
+          const Icon = item.icon
+          const active = pathname === tab.path
+          const closable = tab.path !== HOME_PATH
 
-        return (
-          <div
-            key={tab.path}
-            className={cn(
-              'group relative flex max-w-[200px] min-w-[120px] items-center rounded-t-md transition-colors',
-              active
-                ? 'bg-[var(--nav-active-bg)] text-[var(--nav-active-fg)]'
-                : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
-            )}
-          >
-            {active && (
-              <span
-                aria-hidden="true"
-                className="absolute inset-x-0 top-0 h-0.5 rounded-full bg-[var(--accent-brand)]"
-              />
-            )}
-
-            <Link
-              ref={(node) => {
-                if (node) {
-                  linkRefs.current.set(tab.path, node)
-                  if (active) activeRef.current = node
-                } else {
-                  linkRefs.current.delete(tab.path)
-                  if (active && activeRef.current === node) activeRef.current = null
+          return (
+            <div
+              key={tab.path}
+              className={cn(
+                'group relative flex max-w-[200px] min-w-[120px] items-center rounded-t-md transition-colors',
+                active
+                  ? 'bg-[var(--nav-active-bg)] text-[var(--nav-active-fg)]'
+                  : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
+              )}
+              onContextMenu={(event) => {
+                event.preventDefault()
+                openMenu(tab.path, event.clientX, event.clientY)
+              }}
+              onKeyDown={(event) => {
+                if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) {
+                  event.preventDefault()
+                  const rect = event.currentTarget.getBoundingClientRect()
+                  openMenu(tab.path, rect.left + 8, rect.bottom - 4)
                 }
               }}
-              to={{ pathname: tab.path, search: tab.search }}
-              aria-current={active ? 'page' : undefined}
-              className="flex min-w-0 flex-1 items-center gap-1.5 py-2 pr-1 pl-2.5 text-xs focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
-              <Icon className="size-3.5 shrink-0" aria-hidden="true" />
-              <span className="truncate">{item.title}</span>
-            </Link>
+              {active && (
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-x-0 top-0 h-0.5 rounded-full bg-[var(--accent-brand)]"
+                />
+              )}
 
-            {closable && (
-              <button
-                type="button"
-                aria-label={`关闭 ${item.title}`}
-                onClick={(event) => handleClose(event, tab.path)}
-                className={cn(
-                  'mr-1 rounded p-0.5 transition-opacity hover:bg-muted focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-                  active ? 'opacity-70 hover:opacity-100' : 'opacity-0 group-hover:opacity-100',
-                )}
+              <Link
+                ref={(node) => {
+                  if (node) {
+                    linkRefs.current.set(tab.path, node)
+                    if (active) activeRef.current = node
+                  } else {
+                    linkRefs.current.delete(tab.path)
+                    if (active && activeRef.current === node) activeRef.current = null
+                  }
+                }}
+                to={{ pathname: tab.path, search: tab.search }}
+                aria-current={active ? 'page' : undefined}
+                aria-haspopup="menu"
+                className="flex min-w-0 flex-1 items-center gap-1.5 py-2 pr-1 pl-2.5 text-xs focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                onMouseDown={(event) => {
+                  if (event.button === 1) event.preventDefault()
+                }}
+                onAuxClick={(event) => {
+                  if (event.button !== 1) return
+                  event.preventDefault()
+                  if (closable) closeTab(tab.path)
+                }}
               >
-                <X className="size-3" aria-hidden="true" />
-              </button>
-            )}
-          </div>
-        )
-      })}
-    </nav>
+                <Icon className="size-3.5 shrink-0" aria-hidden="true" />
+                <span className="truncate">{item.title}</span>
+              </Link>
+
+              {closable && (
+                <button
+                  type="button"
+                  aria-label={`关闭 ${item.title}`}
+                  onClick={(event) => {
+                    event.preventDefault()
+                    event.stopPropagation()
+                    closeTab(tab.path)
+                  }}
+                  className={cn(
+                    'mr-1 rounded p-0.5 transition-opacity hover:bg-muted focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                    active ? 'opacity-70 hover:opacity-100' : 'opacity-0 group-hover:opacity-100',
+                  )}
+                >
+                  <X className="size-3" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+          )
+        })}
+      </nav>
+
+      <button
+        type="button"
+        aria-label="页签操作"
+        aria-haspopup="menu"
+        aria-expanded={menu !== null}
+        disabled={!visibleTabs.some((tab) => tab.path === pathname)}
+        onClick={(event) => {
+          const rect = event.currentTarget.getBoundingClientRect()
+          openMenu(pathname, rect.left, rect.bottom - 4)
+        }}
+        className="flex shrink-0 items-center border-l border-border/60 px-2 text-muted-foreground hover:bg-muted/60 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40 md:hidden"
+      >
+        <ChevronsRight className="size-4" aria-hidden="true" />
+      </button>
+
+      <DropdownMenu open={menu !== null} onOpenChange={handleMenuOpenChange}>
+        <DropdownMenuTrigger asChild>
+          <span
+            aria-hidden="true"
+            className="fixed size-px"
+            style={{ left: menu?.x ?? 0, top: menu?.y ?? 0 }}
+          />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent
+          align="start"
+          className="w-44"
+          onCloseAutoFocus={(event) => event.preventDefault()}
+        >
+          <DropdownMenuItem onSelect={() => runMenuAction('refresh')}>
+            <RefreshCw aria-hidden="true" />
+            刷新
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            disabled={!menuTab || menuTab.path === HOME_PATH}
+            onSelect={() => runMenuAction('close')}
+          >
+            <X aria-hidden="true" />
+            关闭
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem
+            disabled={!canCloseOthers}
+            onSelect={() => runMenuAction('close-others')}
+          >
+            <XCircle aria-hidden="true" />
+            关闭其他
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            disabled={menuIndex === -1 || menuIndex === visibleTabs.length - 1}
+            onSelect={() => runMenuAction('close-right')}
+          >
+            <ChevronsRight aria-hidden="true" />
+            关闭右侧
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
   )
 }

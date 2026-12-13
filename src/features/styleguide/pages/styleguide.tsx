@@ -203,7 +203,7 @@ export function StyleguidePage() {
         actions={<Badge variant="outline">开发辅助</Badge>}
       />
 
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <SectionCard title="字体阶梯" description="只允许 5 档，禁止 13/15/18 这类中间值">
           <ul className="space-y-3">
             {typeScale.map((item) => (

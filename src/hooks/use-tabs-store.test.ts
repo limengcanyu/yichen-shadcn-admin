@@ -80,3 +80,32 @@ describe('useTabsStore', () => {
     expect(useTabsStore.getState().tabs[1]?.version).toBe(1)
   })
 })
+
+describe('useTabsStore 批量关闭', () => {
+  beforeEach(() => {
+    useTabsStore.setState({
+      tabs: [
+        { path: HOME_PATH, search: '', version: 0 },
+        { path: '/styleguide', search: '', version: 0 },
+        { path: '/system/users', search: '', version: 0 },
+      ],
+      activePath: '/styleguide',
+    })
+  })
+
+  it('关闭其他保留首页与目标页，并把目标页设为当前', () => {
+    useTabsStore.getState().closeOthers('/system/users')
+
+    const state = useTabsStore.getState()
+    expect(state.tabs.map((tab) => tab.path)).toEqual([HOME_PATH, '/system/users'])
+    expect(state.activePath).toBe('/system/users')
+  })
+
+  it('关闭右侧只留目标页及其左边，当前页被关掉时切到目标页', () => {
+    useTabsStore.getState().closeRight('/styleguide')
+
+    const state = useTabsStore.getState()
+    expect(state.tabs.map((tab) => tab.path)).toEqual([HOME_PATH, '/styleguide'])
+    expect(state.activePath).toBe('/styleguide')
+  })
+})

@@ -8,6 +8,7 @@ import { Sidebar } from '@/components/layout/sidebar'
 import { TabsBar } from '@/components/layout/tabs-bar'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { useAppearanceSync } from '@/hooks/use-appearance-sync'
+import { useTabsStore } from '@/hooks/use-tabs-store'
 import { useUiStore } from '@/hooks/use-ui-store'
 import { pushRecentPage } from '@/lib/recent-pages'
 
@@ -26,6 +27,9 @@ export function AppShell() {
 
   const [commandOpen, setCommandOpen] = useState(false)
   const { pathname } = useLocation()
+  const tabs = useTabsStore((state) => state.tabs)
+  // 刷新页签时 version 加一，换 key 让内容区重新挂载并取数
+  const activeVersion = tabs.find((tab) => tab.path === pathname)?.version ?? 0
 
   // ⌘K / Ctrl+K：在输入框里也不拦（浏览器自身没有占用这个组合）
   useEffect(() => {
@@ -69,7 +73,9 @@ export function AppShell() {
                 <Breadcrumbs />
               </div>
             )}
-            <Outlet />
+            <div key={activeVersion}>
+              <Outlet />
+            </div>
           </main>
         </div>
 
