@@ -14,7 +14,7 @@
 
 ## 状态
 
-**M3 数据表格底座就绪**（DataTable + 搜索 + 排序 + 分页 + 列显隐 + 加载/空/错三态 + 批量选择）（规划见 [docs/ROADMAP.md](docs/ROADMAP.md)，写法约定见 [docs/CODE_STYLE.md](docs/CODE_STYLE.md)）
+**M4 用户管理 CRUD 就绪**（抽屉表单 + 删除确认 + 批量启停 + toast 反馈，表单走 zod 校验）（规划见 [docs/ROADMAP.md](docs/ROADMAP.md)，写法约定见 [docs/CODE_STYLE.md](docs/CODE_STYLE.md)）
 
 | 阶段            | 状态   |
 | --------------- | ------ |
@@ -26,7 +26,7 @@
 | M1.8 样板页     | ✅     |
 | M2 鉴权         | ✅     |
 | M3 表格底座     | ✅     |
-| M4 用户管理     | 待开始 |
+| M4 用户管理     | ✅     |
 | M5 角色与菜单   | 待开始 |
 | M6 仪表盘与体验 | 待开始 |
 | M7 开源化       | 待开始 |

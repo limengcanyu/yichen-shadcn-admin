@@ -12,11 +12,21 @@ export const mockToggles = {
    * 页面上根本看不到错误态。模拟要像真的服务端异常一样持续。
    */
   failList: false,
+  /**
+   * 置 true 后所有写操作（新建/编辑/删除/改状态）都失败。
+   * 用来验证「失败也要给反馈」这条：只测成功路径的话，toast 的错误分支通常永远没人点过。
+   */
+  failWrite: false,
   /** 模拟网络往返，保证 loading 态可见；测试里设 0 */
   latencyMs: 320,
 }
 
-/** 本次请求是否应该失败 */
+/** 本次列表请求是否应该失败 */
 export function shouldFailList(): boolean {
   return mockToggles.failList
+}
+
+/** 本次写请求是否应该失败 */
+export function shouldFailWrite(): boolean {
+  return mockToggles.failWrite
 }

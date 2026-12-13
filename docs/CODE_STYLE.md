@@ -195,6 +195,17 @@ type: feat | fix | refactor | docs | test | chore | style | perf
 - 抽屉里的枚举档位用分段控件（`role="radiogroup"` + `role="radio"`），色板用色点 + 中文名，不写颜色代码给用户看
 - 抽屉关闭按钮必须是中文可读名（自建），不要直接用 `components/ui/sheet.tsx` 里自带的 "Close"
 
+### 11.10 写操作：表单、确认、反馈
+
+- 页面负责发请求与编排「成功后做什么」，表单组件只把校验通过的值通过 `onSubmit` 交出去，不许自己 `useMutation`
+- 表单校验用 `zod` + `react-hook-form`（`mode: 'onBlur'`），规则写在 `features/*/schemas/` 下，组件与测试共用一份
+- 字段错误：控件 `aria-invalid` + `aria-describedby` 指向错误节点，文案 `text-xs text-destructive`；服务端字段级错误（如邮箱重复）落回字段，不弹 toast
+- 不可逆动作（删除、批量改状态）一律走 `ConfirmDialog`，标题写清对象与数量，确认按钮用动词而不是「确定」；`window.confirm` 禁止使用
+- 结果反馈统一 `toast.success` / `toast.error`，`Toaster` 已挂在 `AppProviders`；页面内不再额外放提示条
+- 写成功后失效列表查询（`invalidateQueries`），不在本地改缓存；删除当前页最后一条时要按新总数 `clampPage` 回退
+- `api/` 的写函数必须做服务端侧校验（存在性、唯一性），并用 `ApiError` 的 `status` / `code` 表达语义，页面按 `code` 分支
+- 有状态 Mock（内存库）必须提供 `reset()`，测试 `beforeEach` 调用，否则用例之间互相污染
+
 ## 12. 鉴权会话
 
 - 登录态唯一来源是 `useAuthStore().token`，组件里不另存 `isLoggedIn`，也不从 localStorage 现读

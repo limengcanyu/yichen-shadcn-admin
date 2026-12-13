@@ -1,5 +1,8 @@
 import type { ColumnDef } from '@tanstack/react-table'
+import { useState } from 'react'
+import { toast } from 'sonner'
 
+import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DataTable } from '@/components/common/data-table/data-table'
 import { DataTableColumnHeader } from '@/components/common/data-table/data-table-column-header'
 import { PageHeader } from '@/components/common/page-header'
@@ -7,6 +10,15 @@ import { SectionCard } from '@/components/common/section-card'
 import { Surface } from '@/components/common/surface'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { useAppearanceStore } from '@/hooks/use-appearance-store'
 import { useUiStore } from '@/hooks/use-ui-store'
 import { ACCENT_OPTIONS } from '@/lib/appearance'
@@ -100,6 +112,7 @@ const spacings = [
  */
 export function StyleguidePage() {
   const accent = useAppearanceStore((state) => state.accent)
+  const [confirmOpen, setConfirmOpen] = useState(false)
   const navLayout = useUiStore((state) => state.navLayout)
 
   return (
@@ -220,6 +233,77 @@ export function StyleguidePage() {
             <li>· 三态：骨架屏只在首次加载出现，翻页只降透明度，失败给重试</li>
             <li>· 可排序列的表头是三态按钮（升 → 降 → 取消），并带 aria-sort</li>
           </ul>
+        </SectionCard>
+
+        <SectionCard
+          title="表单"
+          description="标签在上、错误在下；错误文案 12px 走 destructive，控件标 aria-invalid 并挂 aria-describedby"
+        >
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="demo-name">姓名</Label>
+              <Input id="demo-name" placeholder="请输入姓名" />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="demo-role">角色</Label>
+              <Select defaultValue="运营">
+                <SelectTrigger id="demo-role">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {['超级管理员', '运营', '审计', '只读'].map((role) => (
+                    <SelectItem key={role} value={role}>
+                      {role}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="demo-email">邮箱（错误态）</Label>
+              <Input
+                id="demo-email"
+                defaultValue="user01@yichen.local"
+                aria-invalid
+                aria-describedby="demo-email-error"
+              />
+              <p id="demo-email-error" className="text-xs text-destructive">
+                该邮箱已被使用
+              </p>
+            </div>
+          </div>
+        </SectionCard>
+
+        <SectionCard
+          title="反馈"
+          description="成功与失败统一走 toast，不在页面里再塞一行提示；不可逆动作先二次确认"
+        >
+          <div className="flex flex-wrap items-center gap-2">
+            <Button size="sm" onClick={() => toast.success('用户已创建')}>
+              成功提示
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => toast.error('保存失败（已模拟服务端异常）')}
+            >
+              失败提示
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => setConfirmOpen(true)}>
+              删除确认
+            </Button>
+          </div>
+          <ConfirmDialog
+            open={confirmOpen}
+            onOpenChange={setConfirmOpen}
+            title="删除用户 林山？"
+            description="删除后该账号立即失效，且无法恢复。确定要继续吗？"
+            confirmText="删除"
+            onConfirm={() => {
+              setConfirmOpen(false)
+              toast.success('用户「林山」已删除')
+            }}
+          />
         </SectionCard>
 
         <SectionCard title="间距与栅格" description="4px 基准，常用档位只有这四档">

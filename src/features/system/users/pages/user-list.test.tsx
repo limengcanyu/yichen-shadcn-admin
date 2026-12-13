@@ -2,6 +2,7 @@ import { cleanup, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
+import { resetUserDb } from '@/api/mock/user-db'
 import { mockToggles } from '@/api/mock/toggles'
 import { UserListPage } from '@/features/system/users/pages/user-list'
 import { renderWithProviders } from '@/test/render'
@@ -9,6 +10,9 @@ import { renderWithProviders } from '@/test/render'
 beforeEach(() => {
   mockToggles.latencyMs = 0
   mockToggles.failList = false
+  mockToggles.failWrite = false
+  // 增删改会改内存库：每个用例都从 57 条重新开始，否则「共 57 条」会随机失败
+  resetUserDb()
 })
 
 afterEach(cleanup)
@@ -100,5 +104,89 @@ describe('用户管理（DataTable 落地）', () => {
 
     await userEvent.click(screen.getByRole('button', { name: '关闭模拟' }))
     await expectRange('第 1-10 条，共 57 条')
+  })
+
+  it('新建用户：抽屉填完提交后关闭，列表出现新行并提示', async () => {
+    renderWithProviders(<UserListPage />)
+    await expectRange('第 1-10 条，共 57 条')
+
+    await userEvent.click(screen.getByRole('button', { name: '新建用户' }))
+
+    await userEvent.type(await screen.findByLabelText('姓名'), '测试用户')
+    await userEvent.type(screen.getByLabelText('邮箱'), 'test@yichen.local')
+    await userEvent.click(screen.getByRole('combobox', { name: '角色' }))
+    await userEvent.click(await screen.findByRole('option', { name: '运营' }))
+
+    await userEvent.click(screen.getByRole('button', { name: '创建用户' }))
+
+    // toast 与列表各自验证：只断言 toast 会漏掉「列表没刷新」这种问题
+    expect(await screen.findByText('用户「测试用户」已创建')).toBeInTheDocument()
+    await expectRange('第 1-10 条，共 58 条')
+    expect(await screen.findByText('test@yichen.local')).toBeInTheDocument()
+  })
+
+  it('邮箱重复时留在抽屉里，把错误落在邮箱字段上', async () => {
+    renderWithProviders(<UserListPage />)
+    await expectRange('第 1-10 条，共 57 条')
+
+    await userEvent.click(screen.getByRole('button', { name: '新建用户' }))
+    await userEvent.type(await screen.findByLabelText('姓名'), '重复邮箱')
+    await userEvent.type(screen.getByLabelText('邮箱'), 'user01@yichen.local')
+    await userEvent.click(screen.getByRole('combobox', { name: '角色' }))
+    await userEvent.click(await screen.findByRole('option', { name: '只读' }))
+    await userEvent.click(screen.getByRole('button', { name: '创建用户' }))
+
+    expect(await screen.findByText('该邮箱已被使用')).toBeInTheDocument()
+    // 抽屉没关：还能看到表单本身
+    expect(screen.getByRole('button', { name: '创建用户' })).toBeInTheDocument()
+    await expectRange('第 1-10 条，共 57 条')
+  })
+
+  it('编辑用户：抽屉带出当前行，保存后行内更新', async () => {
+    renderWithProviders(<UserListPage />)
+    await expectRange('第 1-10 条，共 57 条')
+
+    await userEvent.click(screen.getByRole('button', { name: '编辑 林山' }))
+
+    const nameInput = await screen.findByLabelText('姓名')
+    expect(nameInput).toHaveValue('林山')
+    await userEvent.clear(nameInput)
+    await userEvent.type(nameInput, '林山改')
+    await userEvent.click(screen.getByRole('button', { name: '保存修改' }))
+
+    expect(await screen.findByText('用户「林山改」已更新')).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: '编辑 林山改' })).toBeInTheDocument()
+  })
+
+  it('删除用户：更多菜单里确认后总数减一', async () => {
+    renderWithProviders(<UserListPage />)
+    await expectRange('第 1-10 条，共 57 条')
+
+    await userEvent.click(screen.getByRole('button', { name: '林山 的更多操作' }))
+    await userEvent.click(await screen.findByRole('menuitem', { name: '删除用户' }))
+
+    const dialog = await screen.findByRole('alertdialog')
+    expect(within(dialog).getByText('删除用户 林山？')).toBeInTheDocument()
+
+    await userEvent.click(within(dialog).getByRole('button', { name: '删除' }))
+
+    expect(await screen.findByText('用户「林山」已删除')).toBeInTheDocument()
+    await expectRange('第 1-10 条，共 56 条')
+  })
+
+  it('批量停用：勾选两行确认后提示改动条数', async () => {
+    renderWithProviders(<UserListPage />)
+    await expectRange('第 1-10 条，共 57 条')
+
+    await userEvent.click(screen.getByRole('checkbox', { name: '选择第 1 行' }))
+    await userEvent.click(screen.getByRole('checkbox', { name: '选择第 2 行' }))
+    await userEvent.click(screen.getByRole('button', { name: '批量停用' }))
+
+    const dialog = await screen.findByRole('alertdialog')
+    expect(within(dialog).getByText('把 2 个用户设为「停用」？')).toBeInTheDocument()
+
+    await userEvent.click(within(dialog).getByRole('button', { name: '批量停用' }))
+
+    expect(await screen.findByText('已停用 2 个用户')).toBeInTheDocument()
   })
 })

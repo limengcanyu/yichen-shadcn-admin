@@ -1,10 +1,23 @@
-import { mockToggles, shouldFailList } from '@/api/mock/toggles'
-import { mockUsers } from '@/api/mock/user-db'
+import { mockToggles, shouldFailList, shouldFailWrite } from '@/api/mock/toggles'
+import { userDb } from '@/api/mock/user-db'
 import { delay } from '@/api/http'
 import { ApiError } from '@/api/types'
 import type { ListParams, ListResult, SortState } from '@/api/types'
 
 export type UserStatus = 'active' | 'pending' | 'disabled'
+
+/** 角色先用固定枚举：M5 会把角色挪到独立数据源，那时这里换成 roleId */
+export const USER_ROLES = ['超级管理员', '运营', '审计', '只读'] as const
+
+export type UserRole = (typeof USER_ROLES)[number]
+
+/** 表单提交的载荷：id 与 lastLoginAt 由服务端决定，前端不传 */
+export interface UserInput {
+  name: string
+  email: string
+  role: string
+  status: UserStatus
+}
 
 export interface UserRecord {
   id: string
@@ -60,7 +73,7 @@ export async function fetchUserList(params: UserListParams): Promise<ListResult<
     })
   }
 
-  let rows = mockUsers.filter((user) => matchesKeyword(user, params.keyword ?? ''))
+  let rows = userDb.list().filter((user) => matchesKeyword(user, params.keyword ?? ''))
 
   if (params.status && params.status !== 'all') {
     rows = rows.filter((user) => user.status === params.status)
@@ -68,7 +81,7 @@ export async function fetchUserList(params: UserListParams): Promise<ListResult<
 
   const sort = params.sort
   if (sort && SORTABLE_FIELDS.includes(sort.id as keyof UserRecord)) {
-    // 复制一份再排，避免 sort 直接改动 mockUsers 的顺序（模块级数组被就地排序会污染其他请求）
+    // 再复制一份：`userDb.list()` 已经给了副本，但 sort 就地修改数组这件事太容易踩，双保险
     rows = [...rows].sort((a, b) => compare(a, b, sort))
   }
 
@@ -81,4 +94,63 @@ export async function fetchUserList(params: UserListParams): Promise<ListResult<
 export function hasUserFilter(params: Pick<UserListParams, 'keyword' | 'status'>): boolean {
   const keyword = params.keyword?.trim() ?? ''
   return keyword.length > 0 || (params.status ?? 'all') !== 'all'
+}
+
+/** 写操作统一入口：先过开关与延迟，再交给内存库 */
+async function withWrite<T>(run: () => T): Promise<T> {
+  await delay(mockToggles.latencyMs)
+
+  if (shouldFailWrite()) {
+    throw new ApiError('保存失败（已模拟服务端异常）', { status: 500 })
+  }
+
+  return run()
+}
+
+/** 邮箱重复的固定错误语义：状态码 409 + 业务码 40901，页面据此把错误落到 email 字段 */
+function assertEmailAvailable(email: string, excludeId?: string): void {
+  const existing = userDb.findByEmail(email)
+  if (existing && existing.id !== excludeId) {
+    throw new ApiError('该邮箱已被使用', { status: 409, code: 40901 })
+  }
+}
+
+export async function createUser(input: UserInput): Promise<UserRecord> {
+  return withWrite(() => {
+    assertEmailAvailable(input.email)
+    return userDb.insert(input)
+  })
+}
+
+export async function updateUser(id: string, input: UserInput): Promise<UserRecord> {
+  return withWrite(() => {
+    assertEmailAvailable(input.email, id)
+    const updated = userDb.update(id, input)
+    // 并发场景很常见：别人刚删掉这条，你这边还在编辑
+    if (!updated) throw new ApiError('用户不存在或已被删除', { status: 404, code: 40401 })
+    return updated
+  })
+}
+
+/**
+ * 删除用户。
+ *
+ * `currentUserId` 由调用方传入当前登录账号：接口层不该反过来依赖 auth store，
+ * 但「不能删自己」这条规则必须和删除动作放在一起，否则换个页面调用就漏了。
+ */
+export async function deleteUser(id: string, currentUserId?: string): Promise<void> {
+  return withWrite(() => {
+    if (currentUserId && currentUserId === id) {
+      throw new ApiError('不能删除当前登录账号', { status: 403, code: 40301 })
+    }
+
+    if (!userDb.remove(id)) {
+      throw new ApiError('用户不存在或已被删除', { status: 404, code: 40401 })
+    }
+  })
+}
+
+/** 批量改状态，返回真正改动的条数；一条都没改时由页面决定提示什么 */
+export async function updateUserStatus(ids: string[], status: UserStatus): Promise<number> {
+  return withWrite(() => userDb.updateStatus(ids, status))
 }

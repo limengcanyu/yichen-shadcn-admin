@@ -1,10 +1,24 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ColumnDef } from '@tanstack/react-table'
-import { MoreHorizontal, Pencil, Plus, RotateCcw, Search } from 'lucide-react'
-import { useMemo, useState, type FormEvent } from 'react'
+import { Plus, RotateCcw, Search } from 'lucide-react'
+import { useCallback, useMemo, useState, type FormEvent } from 'react'
+import { toast } from 'sonner'
 
-import { fetchUserList, hasUserFilter, type UserListParams, type UserRecord } from '@/api/users'
 import { mockToggles } from '@/api/mock/toggles'
+import { ApiError } from '@/api/types'
+import {
+  createUser,
+  deleteUser,
+  fetchUserList,
+  hasUserFilter,
+  updateUser,
+  updateUserStatus,
+  type UserInput,
+  type UserListParams,
+  type UserRecord,
+  type UserStatus,
+} from '@/api/users'
+import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DataTable } from '@/components/common/data-table/data-table'
 import { DataTableColumnHeader } from '@/components/common/data-table/data-table-column-header'
 import { EmptyState } from '@/components/common/empty-state'
@@ -12,23 +26,41 @@ import { PageHeader } from '@/components/common/page-header'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { USER_STATUS_META, USER_STATUS_OPTIONS } from '@/features/system/users/data/user-status'
+import { UserDeleteDialog } from '@/features/system/users/components/user-delete-dialog'
+import { UserFormSheet } from '@/features/system/users/components/user-form-sheet'
+import { UserRowActions } from '@/features/system/users/components/user-row-actions'
+import { useAuthStore } from '@/hooks/use-auth-store'
 import { useTableQuery } from '@/hooks/use-table-query'
 import { formatDateTime } from '@/lib/format'
+import { clampPage } from '@/lib/table'
 import { cn } from '@/lib/utils'
 
 type StatusFilter = UserListParams['status']
 
 /**
- * 用户管理：DataTable 的第一个落地页。
+ * 用户管理：DataTable 的第一个落地页，也是第一个完整 CRUD 样板。
  *
- * 页面只做三件事：收筛选条件、把条件交给 `api/`、声明列怎么画。
- * 分页/排序/过滤一律由接口完成——这是骨架能换成真实后端的前提。
+ * 职责边界：
+ * - 页面只收筛选条件、声明列、编排「成功之后做什么」；
+ * - 请求全在 `api/users.ts`，表单只把合法值交出来（`UserFormSheet` 不发请求）；
+ * - 写成功后统一失效列表查询，不在本地改缓存——少一份「本地与后端不一致」的可能。
  */
 export function UserListPage() {
   // 输入中的关键词与「已生效」的关键词分开：敲字不该每个字符都发一次请求
   const [keywordInput, setKeywordInput] = useState('')
   const [keyword, setKeyword] = useState('')
   const [status, setStatus] = useState<StatusFilter>('all')
+
+  const [formOpen, setFormOpen] = useState(false)
+  const [editing, setEditing] = useState<UserRecord | null>(null)
+  const [emailError, setEmailError] = useState<string | null>(null)
+  const [deleting, setDeleting] = useState<UserRecord | null>(null)
+  const [bulkTarget, setBulkTarget] = useState<{ ids: string[]; status: UserStatus } | null>(null)
+  /** 自增后作为 DataTable 的 key，用来在批量操作后清空勾选（选择状态在组件内部） */
+  const [selectionEpoch, setSelectionEpoch] = useState(0)
+
+  const currentUserId = useAuthStore((state) => state.user?.id)
+  const queryClient = useQueryClient()
 
   const { page, pageSize, sorting, setPage, setPageSize, toggleSort, resetPage } = useTableQuery()
 
@@ -40,6 +72,106 @@ export function UserListPage() {
     // 翻页/改每页条数时保留上一页数据：表格不会先塌成骨架再长回来
     placeholderData: keepPreviousData,
   })
+
+  const total = query.data?.total ?? 0
+
+  /** 写操作成功后统一刷新列表；await 它，避免 toast 先于数据出现 */
+  const invalidateList = useCallback(
+    () => queryClient.invalidateQueries({ queryKey: ['users', 'list'] }),
+    [queryClient],
+  )
+
+  /**
+   * 表单类错误（邮箱重复）落回字段，其它错误给 toast。
+   * 只看 `ApiError.code`：状态码 409 也可能来自别的原因，业务码更精确。
+   */
+  const handleFormError = useCallback((error: unknown) => {
+    if (error instanceof ApiError && error.code === 40901) {
+      setEmailError(error.message)
+      return
+    }
+    toast.error(error instanceof Error ? error.message : '保存失败，请稍后重试')
+  }, [])
+
+  const createMutation = useMutation({
+    mutationFn: (input: UserInput) => createUser(input),
+    onSuccess: async (created) => {
+      toast.success(`用户「${created.name}」已创建`)
+      setFormOpen(false)
+      setEmailError(null)
+      resetPage()
+      await invalidateList()
+    },
+    onError: handleFormError,
+  })
+
+  const updateMutation = useMutation({
+    mutationFn: (input: { id: string; values: UserInput }) => updateUser(input.id, input.values),
+    onSuccess: async (updated) => {
+      toast.success(`用户「${updated.name}」已更新`)
+      setFormOpen(false)
+      setEmailError(null)
+      await invalidateList()
+    },
+    onError: handleFormError,
+  })
+
+  const statusMutation = useMutation({
+    mutationFn: (input: { ids: string[]; status: UserStatus }) =>
+      updateUserStatus(input.ids, input.status),
+    onSuccess: async (changed, input) => {
+      toast.success(`已${input.status === 'disabled' ? '停用' : '启用'} ${changed} 个用户`)
+      setBulkTarget(null)
+      setSelectionEpoch((epoch) => epoch + 1)
+      await invalidateList()
+    },
+    onError: (error) => {
+      toast.error(error instanceof Error ? error.message : '操作失败，请稍后重试')
+    },
+  })
+
+  const deleteMutation = useMutation({
+    mutationFn: (user: UserRecord) => deleteUser(user.id, currentUserId),
+    onSuccess: async (_result, user) => {
+      toast.success(`用户「${user.name}」已删除`)
+      setDeleting(null)
+
+      // 删掉当前页最后一条时页码会越界：先按新总数夹一次，再刷新，避免停在空页
+      const nextTotal = Math.max(0, total - 1)
+      const nextPage = clampPage(page, nextTotal, pageSize)
+      if (nextPage !== page) setPage(nextPage)
+
+      await invalidateList()
+    },
+    onError: (error) => {
+      toast.error(error instanceof Error ? error.message : '删除失败，请稍后重试')
+    },
+  })
+
+  const openCreate = useCallback(() => {
+    setEditing(null)
+    setEmailError(null)
+    setFormOpen(true)
+  }, [])
+
+  const openEdit = useCallback((user: UserRecord) => {
+    setEditing(user)
+    setEmailError(null)
+    setFormOpen(true)
+  }, [])
+
+  /** 行内「停用/启用」与批量操作共用同一个 mutation，只是入参条数不同 */
+  const toggleStatus = useCallback(
+    (user: UserRecord) => {
+      statusMutation.mutate({
+        ids: [user.id],
+        status: user.status === 'disabled' ? 'active' : 'disabled',
+      })
+    },
+    [statusMutation],
+  )
+
+  const isRowBusy = statusMutation.isPending || deleteMutation.isPending
 
   const columns = useMemo<ColumnDef<UserRecord, unknown>[]>(
     () => [
@@ -124,31 +256,17 @@ export function UserListPage() {
         enableSorting: false,
         enableHiding: false,
         cell: ({ row }) => (
-          <div className="flex items-center justify-end gap-1">
-            {/* 按钮先 disabled 并写明归属，避免「点了没反应」 */}
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              disabled
-              title="编辑抽屉在 M4 提供"
-              aria-label={`编辑 ${row.original.name}`}
-            >
-              <Pencil className="size-4" aria-hidden="true" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              disabled
-              title="更多操作在 M4 提供"
-              aria-label={`${row.original.name} 的更多操作`}
-            >
-              <MoreHorizontal className="size-4" aria-hidden="true" />
-            </Button>
-          </div>
+          <UserRowActions
+            user={row.original}
+            disabled={isRowBusy}
+            onEdit={() => openEdit(row.original)}
+            onToggleStatus={() => toggleStatus(row.original)}
+            onDelete={() => setDeleting(row.original)}
+          />
         ),
       },
     ],
-    [sorting, toggleSort],
+    [sorting, toggleSort, isRowBusy, openEdit, toggleStatus],
   )
 
   function applyFilters(event?: FormEvent) {
@@ -170,9 +288,9 @@ export function UserListPage() {
     <div className="space-y-4">
       <PageHeader
         title="用户管理"
-        description="表格底座样板：服务端分页 / 排序 / 筛选，数据来自内存 Mock，接后端只改 src/api。"
+        description="完整的增删改样板：抽屉表单、删除确认、操作反馈都在这里，接后端只改 src/api。"
         actions={
-          <Button disabled title="新建用户抽屉在 M4 提供">
+          <Button onClick={openCreate}>
             <Plus className="size-4" aria-hidden="true" />
             新建用户
           </Button>
@@ -180,9 +298,11 @@ export function UserListPage() {
       />
 
       <DataTable
+        // 批量操作后换 key 让选择状态归零，比把选择状态提到页面更省事也更好读
+        key={selectionEpoch}
         columns={columns}
         data={query.data?.rows}
-        total={query.data?.total ?? 0}
+        total={total}
         page={page}
         pageSize={pageSize}
         sorting={sorting}
@@ -194,10 +314,25 @@ export function UserListPage() {
         error={query.error}
         onRetry={() => void query.refetch()}
         enableSelection
-        bulkActions={() => (
-          <Button variant="outline" size="sm" disabled title="批量操作在 M4 提供">
-            批量停用
-          </Button>
+        bulkActions={(rows) => (
+          <>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={isRowBusy}
+              onClick={() => setBulkTarget({ ids: rows.map((row) => row.id), status: 'disabled' })}
+            >
+              批量停用
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={isRowBusy}
+              onClick={() => setBulkTarget({ ids: rows.map((row) => row.id), status: 'active' })}
+            >
+              批量启用
+            </Button>
+          </>
         )}
         minWidth="760px"
         toolbar={
@@ -291,10 +426,54 @@ export function UserListPage() {
           ) : (
             <EmptyState
               title="还没有用户"
-              description="接入后端后，这里会显示真实数据；现在可以先看示例数据。"
+              description="点右上角「新建用户」加第一个账号。"
+              action={
+                <Button variant="outline" size="sm" onClick={openCreate}>
+                  新建用户
+                </Button>
+              }
             />
           )
         }
+      />
+
+      <UserFormSheet
+        open={formOpen}
+        onOpenChange={setFormOpen}
+        user={editing}
+        submitting={createMutation.isPending || updateMutation.isPending}
+        emailError={emailError}
+        onSubmit={(values) => {
+          if (editing) updateMutation.mutate({ id: editing.id, values })
+          else createMutation.mutate(values)
+        }}
+      />
+
+      <UserDeleteDialog
+        open={Boolean(deleting)}
+        onOpenChange={(open) => (!open ? setDeleting(null) : undefined)}
+        user={deleting}
+        pending={deleteMutation.isPending}
+        onConfirm={() => {
+          if (deleting) deleteMutation.mutate(deleting)
+        }}
+      />
+
+      <ConfirmDialog
+        open={Boolean(bulkTarget)}
+        onOpenChange={(open) => (!open ? setBulkTarget(null) : undefined)}
+        pending={statusMutation.isPending}
+        title={
+          bulkTarget
+            ? `把 ${bulkTarget.ids.length} 个用户设为「${USER_STATUS_META[bulkTarget.status].label}」？`
+            : ''
+        }
+        description="只影响已勾选的行，随时可以再改回来。"
+        confirmText={bulkTarget?.status === 'disabled' ? '批量停用' : '批量启用'}
+        variant="default"
+        onConfirm={() => {
+          if (bulkTarget) statusMutation.mutate(bulkTarget)
+        }}
       />
     </div>
   )

@@ -16,3 +16,28 @@ if (!window.matchMedia) {
     dispatchEvent: () => false,
   })
 }
+
+/**
+ * jsdom 缺失的浏览器 API。
+ *
+ * Radix 的下拉/选择框依赖指针捕获与尺寸观察，jsdom 一个都没有实现：
+ * 不补的话 `Select` 一点就抛 `hasPointerCapture is not a function`，
+ * 而这类错误看起来像业务 bug，排查成本很高。
+ */
+if (!Element.prototype.hasPointerCapture) {
+  Element.prototype.hasPointerCapture = () => false
+  Element.prototype.setPointerCapture = () => undefined
+  Element.prototype.releasePointerCapture = () => undefined
+}
+
+if (!Element.prototype.scrollIntoView) {
+  Element.prototype.scrollIntoView = () => undefined
+}
+
+if (!globalThis.ResizeObserver) {
+  globalThis.ResizeObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  }
+}
