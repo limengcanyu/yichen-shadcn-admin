@@ -1,4 +1,4 @@
-import { cleanup, configure, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -7,9 +7,6 @@ import { resetUserDb } from '@/api/mock/user-db'
 import { mockToggles } from '@/api/mock/toggles'
 import { UserListPage } from '@/features/system/users/pages/user-list'
 import { renderWithProviders } from '@/test/render'
-
-// 并行跑全量时 CPU 竞争会让 1s 默认超时偶发失败；这个文件请求多，统一放宽
-configure({ asyncUtilTimeout: 3000 })
 
 beforeEach(() => {
   mockToggles.latencyMs = 0

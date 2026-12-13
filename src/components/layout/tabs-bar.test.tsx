@@ -1,4 +1,4 @@
-import { cleanup, configure, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -8,9 +8,6 @@ import { routes } from '@/app/router'
 import { useAuthStore } from '@/hooks/use-auth-store'
 import { useTabsStore } from '@/hooks/use-tabs-store'
 import { renderWithProviders } from '@/test/render'
-
-// 懒加载路由在并行跑全量测试时会慢于默认 1s
-configure({ asyncUtilTimeout: 3000 })
 
 const ADMIN: AuthUser = {
   id: 'u_test',
