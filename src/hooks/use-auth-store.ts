@@ -45,15 +45,21 @@ export const useAuthStore = create<AuthState>()(
       /**
        * 存储可能被手工改坏（缺 user、token 不是字符串），
        * 这种数据宁可整份丢弃回到未登录态，也不要带着半个会话进业务页。
+       *
+       * `roleId` 是 M5 新增的必填字段：升级后老会话没有它，
+       * 与其猜一个角色（猜错就等于给了不该有的权限），不如让用户重新登录一次。
        */
       merge: (persisted, current) => {
         const saved = (persisted ?? {}) as Partial<AuthState>
+        const user = saved.user
         const hasValidSession =
           typeof saved.token === 'string' &&
           saved.token.length > 0 &&
-          typeof saved.user === 'object' &&
-          saved.user !== null &&
-          typeof saved.user.name === 'string'
+          typeof user === 'object' &&
+          user !== null &&
+          typeof user.name === 'string' &&
+          typeof user.roleId === 'string' &&
+          user.roleId.length > 0
 
         if (!hasValidSession) return current
 

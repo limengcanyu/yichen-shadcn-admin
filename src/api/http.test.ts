@@ -8,7 +8,13 @@ import { rethrowWithSessionCleanup } from './http'
 
 const SESSION: LoginResult = {
   token: 'yc_test_token',
-  user: { id: 'u_1', name: '管理员', email: 'admin@yichen.local', role: '超级管理员' },
+  user: {
+    id: 'u_1',
+    name: '管理员',
+    email: 'admin@yichen.local',
+    roleId: 'r_super',
+    roleName: '超级管理员',
+  },
 }
 
 afterEach(() => {

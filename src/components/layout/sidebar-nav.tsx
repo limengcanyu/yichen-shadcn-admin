@@ -1,7 +1,9 @@
+import { RotateCcw } from 'lucide-react'
 import { NavLink } from 'react-router'
 
-import { navGroups } from '@/components/layout/nav-config'
+import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { useNavGroups } from '@/hooks/use-nav-menus'
 import { cn } from '@/lib/utils'
 
 interface SidebarNavProps {
@@ -12,11 +14,19 @@ interface SidebarNavProps {
 }
 
 export function SidebarNav({ collapsed = false, onNavigate }: SidebarNavProps) {
+  const { groups, isPending, isError, retry } = useNavGroups()
+
+  if (isPending) return <NavSkeleton collapsed={collapsed} />
+  if (isError) return <NavError collapsed={collapsed} onRetry={retry} />
+
   return (
     <nav aria-label="主导航" className="flex-1 overflow-y-auto px-2 py-3">
-      {navGroups.map((group) => (
-        <div key={group.label} className="mb-4 last:mb-0">
-          {!collapsed && (
+      {groups.length === 0 && !collapsed && (
+        <p className="px-2 text-xs text-muted-foreground">当前账号没有可访问的菜单</p>
+      )}
+      {groups.map((group, groupIndex) => (
+        <div key={`${group.label}-${groupIndex}`} className="mb-4 last:mb-0">
+          {!collapsed && group.label.length > 0 && (
             <p className="px-2 pb-1 text-xs font-medium tracking-wide text-muted-foreground">
               {group.label}
             </p>
@@ -75,6 +85,47 @@ export function SidebarNav({ collapsed = false, onNavigate }: SidebarNavProps) {
           </ul>
         </div>
       ))}
+    </nav>
+  )
+}
+
+/**
+ * 导航骨架。
+ * 保留 `<nav>` 与 `aria-busy`：加载中也要让读屏知道「这里在加载」，
+ * 而不是整块区域凭空消失。
+ */
+function NavSkeleton({ collapsed }: { collapsed: boolean }) {
+  return (
+    <nav aria-label="主导航" aria-busy="true" className="flex-1 space-y-2 px-2 py-3">
+      {Array.from({ length: 4 }, (_, index) => (
+        <div
+          key={index}
+          className={cn('h-8 animate-pulse rounded-md bg-muted/60', collapsed && 'mx-auto w-8')}
+        />
+      ))}
+    </nav>
+  )
+}
+
+/** 加载失败时给一个重试入口：比「导航凭空消失」可诊断得多 */
+function NavError({ collapsed, onRetry }: { collapsed: boolean; onRetry: () => void }) {
+  return (
+    <nav aria-label="主导航" className="flex-1 space-y-2 px-2 py-3">
+      {!collapsed && <p className="px-2 text-xs text-muted-foreground">导航加载失败</p>}
+      <Button
+        variant="ghost"
+        size={collapsed ? 'icon' : 'sm'}
+        onClick={onRetry}
+        aria-label="重新加载导航"
+        className={cn(
+          'text-muted-foreground',
+          !collapsed && 'w-full justify-start',
+          collapsed && 'mx-auto',
+        )}
+      >
+        <RotateCcw className="size-4" aria-hidden="true" />
+        {!collapsed && <span>重新加载</span>}
+      </Button>
     </nav>
   )
 }

@@ -1,4 +1,8 @@
-import { LayoutDashboard, Palette, Users, type LucideIcon } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
+
+import type { MenuRecord } from '@/api/menus'
+import { resolveNavIcon } from '@/lib/nav-icons'
+import { buildTree, flattenTree } from '@/lib/tree'
 
 export interface NavItem {
   title: string
@@ -12,22 +16,37 @@ export interface NavGroup {
 }
 
 /**
- * 侧边栏导航配置（M1 为静态配置）。
+ * 菜单数据 → 导航分组。
  *
- * 为什么先静态：M5 会把它换成「菜单接口 + 权限过滤」，
- * 所以这里只描述展示结构，不掺权限判断，替换时组件层不用改。
- * 新增页面时：路由表加一条 → 这里加一项，两边 title 保持一致。
+ * 为什么要这一层：接口给的是「扁平菜单 + parentId」，导航组件要的是「分组 + 平铺项」。
+ * 转换写成纯函数，组件只负责渲染，测试也不用渲染整棵壳层。
+ *
+ * 两条约定：
+ * - 一级目录 = 分组标题，目录下的**所有**菜单都拍平进同一组：
+ *   侧边栏与顶部导航当前只支持两级，更深的结构藏起来等于菜单消失，宁可在同一组里多列几项；
+ * - 顶层直接是菜单（没有目录）时，分组标题留空，渲染层会跳过空标题。
  */
-export const navGroups: NavGroup[] = [
-  {
-    label: '总览',
-    items: [
-      { title: '工作台', path: '/', icon: LayoutDashboard },
-      { title: '样式指南', path: '/styleguide', icon: Palette },
-    ],
-  },
-  {
-    label: '系统管理',
-    items: [{ title: '用户管理', path: '/system/users', icon: Users }],
-  },
-]
+export function buildNavGroups(menus: MenuRecord[]): NavGroup[] {
+  const groups: NavGroup[] = []
+
+  for (const root of buildTree(menus)) {
+    const items = flattenTree([root])
+      .filter((node) => node.item.type === 'menu')
+      .map((node) => toNavItem(node.item))
+
+    // 空目录（权限被收回、子项全删）不渲染成一个只有标题的空分组
+    if (items.length === 0) continue
+
+    groups.push({ label: root.item.type === 'dir' ? root.item.title : '', items })
+  }
+
+  return groups
+}
+
+function toNavItem(menu: MenuRecord): NavItem {
+  return {
+    title: menu.title,
+    path: menu.path,
+    icon: resolveNavIcon(menu.icon),
+  }
+}

@@ -12,7 +12,9 @@ const TEST_USER: AuthUser = {
   id: 'u_test',
   name: '测试管理员',
   email: 'test@yichen.local',
-  role: '超级管理员',
+  // 指向种子里的超级管理员，导航查询才能拿到全部菜单
+  roleId: 'r_super',
+  roleName: '超级管理员',
 }
 
 /** 用内存路由渲染指定地址，避免测试依赖真实的 history */

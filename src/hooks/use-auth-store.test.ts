@@ -6,7 +6,13 @@ import { AUTH_STORAGE_KEY, useAuthStore } from '@/hooks/use-auth-store'
 
 const SESSION: LoginResult = {
   token: 'yc_test_token',
-  user: { id: 'u_1', name: '管理员', email: 'admin@yichen.local', role: '超级管理员' },
+  user: {
+    id: 'u_1',
+    name: '管理员',
+    email: 'admin@yichen.local',
+    roleId: 'r_super',
+    roleName: '超级管理员',
+  },
 }
 
 afterEach(() => {
@@ -32,6 +38,24 @@ describe('鉴权会话', () => {
 
     expect(result.current.token).toBeNull()
     expect(result.current.user).toBeNull()
+  })
+
+  it('老版本会话缺 roleId 时丢弃，避免带着未知权限进业务页', async () => {
+    window.localStorage.setItem(
+      AUTH_STORAGE_KEY,
+      JSON.stringify({
+        state: {
+          token: 'yc_legacy',
+          user: { id: 'u_1', name: '管理员', email: 'admin@yichen.local', role: '超级管理员' },
+        },
+        version: 0,
+      }),
+    )
+
+    await useAuthStore.persist.rehydrate()
+
+    expect(useAuthStore.getState().token).toBeNull()
+    expect(useAuthStore.getState().user).toBeNull()
   })
 
   it('存储里只有半份会话时丢弃，回到未登录态', async () => {

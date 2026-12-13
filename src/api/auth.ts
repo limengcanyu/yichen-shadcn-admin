@@ -27,7 +27,9 @@ const DEMO_USER: AuthUser = {
   id: 'u_1001',
   name: '管理员',
   email: 'admin@yichen.local',
-  role: '超级管理员',
+  // 与 api/mock/role-db.ts 的种子角色对齐，登录后能直接看到全部菜单
+  roleId: 'r_super',
+  roleName: '超级管理员',
 }
 
 /**
