@@ -2,6 +2,12 @@
 
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [Unreleased]
+
+### Added
+
+- 多页签（M8.1）：访问过的页面在顶栏下方留下页签，支持点击切换、关闭、上限 12 个、刷新后恢复；页签按 `pathname` 去重，query 变化只更新该页签的 search；无权限页签自动过滤
+
 ## [0.1.0] - 2026-12-13
 
 首个可运行版本：一套不绑定后端的 React 管理后台骨架。

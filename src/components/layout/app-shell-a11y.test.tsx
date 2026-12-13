@@ -63,7 +63,9 @@ describe('壳层键盘可达性', () => {
   it('当前菜单带 aria-current，读屏知道自己在哪一页', async () => {
     renderShell()
 
-    const active = await screen.findByRole('link', { name: '工作台' })
-    expect(active).toHaveAttribute('aria-current', 'page')
+    // 侧边菜单和页签条都会标当前页，逐个确认
+    const links = await screen.findAllByRole('link', { name: '工作台' })
+    expect(links.length).toBeGreaterThanOrEqual(2)
+    for (const link of links) expect(link).toHaveAttribute('aria-current', 'page')
   })
 })

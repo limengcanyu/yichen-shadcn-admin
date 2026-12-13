@@ -5,6 +5,7 @@ import { Breadcrumbs } from '@/components/layout/breadcrumbs'
 import { CommandPalette } from '@/components/layout/command-palette'
 import { Header } from '@/components/layout/header'
 import { Sidebar } from '@/components/layout/sidebar'
+import { TabsBar } from '@/components/layout/tabs-bar'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { useAppearanceSync } from '@/hooks/use-appearance-sync'
 import { useUiStore } from '@/hooks/use-ui-store'
@@ -58,6 +59,7 @@ export function AppShell() {
 
         <div className="flex min-w-0 flex-1 flex-col">
           <Header onOpenCommand={() => setCommandOpen(true)} />
+          <TabsBar />
 
           {/* min-w-0 让内部表格可以横向滚动，而不是把整个布局撑破 */}
           <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 p-4 md:p-6">
