@@ -11,6 +11,8 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
+    // 只收 src 下的 Vitest 用例；e2e/ 由 Playwright 单独跑，避免两套 test() 互相污染
+    include: ['src/**/*.{test,spec}.{ts,tsx}'],
     setupFiles: ['./src/test/setup.ts'],
     css: true,
     /**

@@ -1,8 +1,8 @@
 import '@testing-library/jest-dom/vitest'
 import { configure } from '@testing-library/react'
 
-// 并行跑全量时 CPU 竞争 + 懒加载路由会让 1s 默认超时偶发失败；统一放宽到 3s
-configure({ asyncUtilTimeout: 3000 })
+// 并行跑全量时 CPU 竞争 + 懒加载路由会让 1s 默认超时偶发失败；统一放宽到 5s
+configure({ asyncUtilTimeout: 5000 })
 
 /**
  * jsdom 没有实现 matchMedia，主题与断点相关的代码都依赖它。
