@@ -1,5 +1,9 @@
 # yichen-shadcn-admin
 
+[![CI](https://github.com/limengcanyu/yichen-shadcn-admin/actions/workflows/ci.yml/badge.svg)](https://github.com/limengcanyu/yichen-shadcn-admin/actions/workflows/ci.yml)
+[![Demo](https://img.shields.io/badge/demo-online-0d9488)](https://limengcanyu.github.io/yichen-shadcn-admin/)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+
 易宸 · 基于 **shadcn/ui** 的开源通用管理后台骨架。
 
 一套开箱即用的后台起点：布局、登录鉴权、RBAC 权限、数据表格底座、明暗主题、品牌换色、侧边/顶部两套导航，全部按「能删、能换、能扩」的方式组织，不绑定任何后端。
