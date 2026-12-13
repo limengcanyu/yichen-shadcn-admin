@@ -38,7 +38,7 @@ index.html                   # 标题改为 yichen-shadcn-admin
 components.json              # shadcn 配置（CLI 生成）
 eslint.config.js             # warning 升级为 error
 .prettierrc.json / .prettierignore
-.env.example                 # VITE_API_MODE=mock, VITE_API_BASE_URL
+.env.example                 # 已于 2026-12 体检删除：变量从未被代码读取
 .gitignore                   # 模板自带，补 .env.local
 LICENSE                      # Apache-2.0
 README.md                    # 最小可用版，M7 再扩写

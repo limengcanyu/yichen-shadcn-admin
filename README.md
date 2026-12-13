@@ -10,11 +10,13 @@
 | ---------------------------------------------- | ---------------------------------------- |
 | ![工作台](docs/screenshots/dashboard-dark.jpg) | ![登录](docs/screenshots/login-dark.jpg) |
 
-截图取自带示例数据的暗色主题；亮色、侧边/顶部两套导航、六档品牌色都在右上角「外观与布局」里切换。
+截图 1440×900，暗色 + 默认 teal；趋势图为 M6.4 的手写 SVG 折线。亮色、侧边/顶部两套导航、六档品牌色都在右上角「外观与布局」里切换。
 
 ## 状态
 
-**M4 用户管理 CRUD 就绪**（抽屉表单 + 删除确认 + 批量启停 + toast 反馈，表单走 zod 校验）（规划见 [docs/ROADMAP.md](docs/ROADMAP.md)，写法约定见 [docs/CODE_STYLE.md](docs/CODE_STYLE.md)）
+**M6 体验层完成**：布局、鉴权、RBAC、表格底座、工作台图表、命令面板（⌘K）、顶栏工具组都已就绪，a11y 做了一轮打磨。下一步是 M7 开源化。
+
+规划见 [docs/ROADMAP.md](docs/ROADMAP.md)，写法约定见 [docs/CODE_STYLE.md](docs/CODE_STYLE.md)，可访问性口径见 [docs/A11Y.md](docs/A11Y.md)。
 
 | 阶段            | 状态   |
 | --------------- | ------ |
@@ -38,17 +40,33 @@ pnpm install
 pnpm dev
 ```
 
+运行要求：Node ≥ 22（仓库带 `.nvmrc`，`nvm use` 即可）、pnpm ≥ 8.8（`packageManager` 已锁定版本）。示例账号 `admin` / `admin123`。
+
+## 接入真实后端
+
+骨架默认跑内存 Mock，但页面不直接碰 Mock：替换 `src/api/*` 里的函数体即可，页面与 react-query 层不用改。
+
+| 位置               | 作用                                                                 |
+| ------------------ | -------------------------------------------------------------------- |
+| `src/api/types.ts` | 字段契约（`AuthUser` / 列表查询参数 / `ApiError`），接后端时按它对齐 |
+| `src/api/*.ts`     | 一个函数对应一个接口；现在内部是 `delay()` + 内存数据                |
+| `src/api/mock/*`   | Mock 数据与失败开关，接后端后整体删除                                |
+| `src/api/http.ts`  | 401 统一清会话；接后端后在这里加 fetch 封装与 token 头               |
+
+失败一律抛 `ApiError`，页面只读 `message`；401 会让 `RequireAuth` 把用户送回登录页并保留原地址。
+
 ## 常用命令
 
-| 命令             | 说明                     |
-| ---------------- | ------------------------ |
-| `pnpm dev`       | 本地开发                 |
-| `pnpm build`     | 类型检查 + 生产构建      |
-| `pnpm preview`   | 预览构建产物             |
-| `pnpm lint`      | oxlint，warning 视为错误 |
-| `pnpm typecheck` | `tsc -b`                 |
-| `pnpm test`      | Vitest 单测              |
-| `pnpm format`    | Prettier 格式化          |
+| 命令                 | 说明                              |
+| -------------------- | --------------------------------- |
+| `pnpm dev`           | 本地开发                          |
+| `pnpm build`         | 类型检查 + 生产构建               |
+| `pnpm preview`       | 预览构建产物                      |
+| `pnpm lint`          | oxlint，warning 视为错误          |
+| `pnpm typecheck`     | `tsc -b`                          |
+| `pnpm test`          | Vitest 单测                       |
+| `pnpm test:coverage` | 单测 + 覆盖率阈值（全局行 ≥ 80%） |
+| `pnpm format`        | Prettier 格式化                   |
 
 ## 技术栈
 

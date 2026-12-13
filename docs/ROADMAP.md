@@ -92,7 +92,6 @@ yichen-shadcn-admin/
 │   ├── styles/
 │   └── routes/                 # 路由分组与懒加载清单
 ├── tests/
-├── .env.example                # VITE_API_MODE=mock|http, VITE_API_BASE_URL
 ├── components.json             # shadcn 配置
 └── README.md / CONTRIBUTING.md / CHANGELOG.md / LICENSE
 ```
@@ -137,11 +136,13 @@ yichen-shadcn-admin/
 
 ## 7. 质量门禁
 
-- `tsc --noEmit` 零错误，`strict` 全开
-- ESLint 零 warning；未使用变量与导入顺序为 error
-- 单测：`lib/`、`api/`、`features/auth` 行覆盖 ≥ 80%；组件测覆盖交互而非快照
-- 提交规范：Conventional Commits；PR 模板含「影响文件 / 验证方式 / 截图」
-- 包体预算：首屏 JS gzip ≤ 300KB，超出阻断 CI
+- `tsc -b` 零错误，`strict` + `noUncheckedIndexedAccess` 全开
+- oxlint `--deny-warnings` 零 warning；`no-unused-vars`、`rules-of-hooks` 为 error（导入顺序暂未强制）
+- Prettier `format:check` 通过（CI 与本地同一套配置）
+- 单测：全局行覆盖 ≥ 80%，`src/lib/**` ≥ 90%，`src/api/**` ≥ 85%，由 `pnpm test:coverage` 卡阈值；组件测覆盖交互而非快照
+- 依赖审计：CI 用 npm 官方 registry 跑 `pnpm audit --prod`（npmmirror 没有 audit 端点）
+- 提交规范：Conventional Commits（commitlint + husky）
+- 包体预算：首屏 JS gzip ≤ 230KB（M6 按路由拆包后重定），超出阻断 CI
 
 ## 8. 风险与决策点
 
@@ -156,22 +157,24 @@ yichen-shadcn-admin/
 
 对照 ruoyi-vue-pro（yudao-ui-admin-vue3）与 vue-element-plus-admin 的布局设置，记下来以后迭代，不要临时想起就加。
 
-| 项                                                      | 为什么延后                                 | 计划       |
-| ------------------------------------------------------- | ------------------------------------------ | ---------- |
-| 标签栏（多页签）                                        | 属于路由缓存与状态保持，不是壳层形态       | M6         |
-| 固定头部 / 显示 Logo / 页面切换动画                     | 打磨项，不影响骨架成立                     | M6         |
-| 灰色模式                                                | 会让语义色全部失真，需要单独设计           | 按需求再议 |
-| 色弱模式                                                | 真实可访问性需求，但要逐色校验对比度       | M6 之后    |
-| 混合布局（顶栏一级 + 侧边二级）                         | 需要二级菜单，M5 才有                      | M5 之后    |
-| 顶部导航「更多」溢出下拉                                | 当前菜单数量不需要                         | M5         |
-| 内容区定宽 / 全宽切换                                   | 与布局模式组合爆炸，先不做                 | 按需求再议 |
-| 顶栏工具组（搜索/命令面板 · 全屏 · 通知 · 设置 · 头像） | 命令面板与通知中心要配套，单加图标只会更空 | M6         |
+| 项                                                      | 为什么延后                               | 计划              |
+| ------------------------------------------------------- | ---------------------------------------- | ----------------- |
+| 标签栏（多页签）                                        | 属于路由缓存与状态保持，不是壳层形态     | 未排期（M7 之后） |
+| 固定头部 / 显示 Logo / 页面切换动画                     | 头部已 sticky、Logo 已就绪；切换动画未做 | 动画按需再议      |
+| 灰色模式                                                | 会让语义色全部失真，需要单独设计         | 按需求再议        |
+| 色弱模式                                                | 真实可访问性需求，但要逐色校验对比度     | M7 之后           |
+| 混合布局（顶栏一级 + 侧边二级）                         | 需要二级菜单，当前菜单只有一层           | 未排期            |
+| 顶部导航「更多」溢出下拉                                | M6.3 已随顶栏工具组实现                  | 已完成            |
+| 内容区定宽 / 全宽切换                                   | 与布局模式组合爆炸，先不做               | 按需求再议        |
+| 顶栏工具组（搜索/命令面板 · 全屏 · 通知 · 设置 · 头像） | M6.3 完成                                | 已完成            |
 
-## 10. 下一步（M0 第一批改动）
+## 10. 下一步（M7 开源化）
 
-1. `git init` + `.gitignore` + `LICENSE`（Apache-2.0）
-2. `pnpm create vite . --template react-ts`，装 `tailwindcss @tailwindcss/vite`，配 `@` 别名
-3. `pnpm dlx shadcn@latest init`，按需 `add button card input form table dialog sheet dropdown-menu sonner skeleton avatar badge tabs`
-4. 建 `src/app`、`src/components/{layout,common}`、`src/api/{mock}`、`src/lib`、`src/hooks` 占位目录
-5. 配 ESLint 9 flat + Prettier + husky + lint-staged + commitlint，CI 四道门跑通
-6. 写 `docs/design/M0-scaffold.md`，确认后再落代码
+1. `CONTRIBUTING.md`：开发命令、组件流程（设计 → 开发 → 测试 → 验收）、提交规范
+2. `CHANGELOG.md`：从 M0 起的里程碑与包体变化
+3. `.github/`：PR 模板、Issue 模板、Dependabot（或 Renovate）
+4. demo 部署：GitHub Pages / 静态托管 + SPA 回退；README 换线上地址
+5. 依赖大版本评估：`@tanstack/react-table` 8 → 9（先看 `DataTable` 封装层）
+6. 可选：可访问性自动扫描接进 CI（跑得起 Lighthouse/axe 的环境）
+7. 配 ESLint 9 flat + Prettier + husky + lint-staged + commitlint，CI 四道门跑通
+8. 写 `docs/design/M0-scaffold.md`，确认后再落代码
