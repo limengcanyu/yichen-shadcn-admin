@@ -38,9 +38,9 @@ export function PermissionTree({
   const checked = useMemo(() => new Set(value), [value])
   const states = useMemo(() => deriveCheckStates(tree, checked), [tree, checked])
 
-  const [expanded, setExpanded] = useState<Set<string>>(
-    () => new Set(items.filter((item) => item.type === 'dir').map((item) => item.id)),
-  )
+  // 存「收起了哪些目录」而不是「展开了哪些」：菜单是异步来的，
+  // 首次渲染时 items 还是空数组，存展开集合会让后到的目录全是折叠态
+  const [collapsed, setCollapsed] = useState<Set<string>>(new Set())
   const [focusedId, setFocusedId] = useState<string | null>(items[0]?.id ?? null)
   const rowRefs = useRef(new Map<string, HTMLDivElement>())
 
@@ -50,12 +50,12 @@ export function PermissionTree({
     const walk = (nodes: TreeNode<MenuRecord>[], depth: number) => {
       for (const node of nodes) {
         out.push({ item: node.item, depth })
-        if (node.children.length > 0 && expanded.has(node.item.id)) walk(node.children, depth + 1)
+        if (node.children.length > 0 && !collapsed.has(node.item.id)) walk(node.children, depth + 1)
       }
     }
     walk(tree, 0)
     return out
-  }, [tree, expanded])
+  }, [tree, collapsed])
 
   /** 目录 → 它的全部叶子；菜单 → 它自己。勾选动作只操作这份集合 */
   function leavesOf(item: MenuRecord): string[] {
@@ -76,7 +76,7 @@ export function PermissionTree({
   }
 
   function toggleExpanded(item: MenuRecord) {
-    setExpanded((current) => {
+    setCollapsed((current) => {
       const next = new Set(current)
       if (next.has(item.id)) next.delete(item.id)
       else next.add(item.id)
@@ -105,12 +105,12 @@ export function PermissionTree({
       }
       case 'ArrowRight': {
         event.preventDefault()
-        if (item.type === 'dir' && !expanded.has(item.id)) toggleExpanded(item)
+        if (item.type === 'dir' && collapsed.has(item.id)) toggleExpanded(item)
         break
       }
       case 'ArrowLeft': {
         event.preventDefault()
-        if (item.type === 'dir' && expanded.has(item.id)) toggleExpanded(item)
+        if (item.type === 'dir' && !collapsed.has(item.id)) toggleExpanded(item)
         break
       }
       case ' ':
@@ -135,7 +135,7 @@ export function PermissionTree({
       {rows.map(({ item, depth }, index) => {
         const state = states.get(item.id) ?? 'unchecked'
         const hasChildren = item.type === 'dir'
-        const isExpanded = expanded.has(item.id)
+        const isExpanded = !collapsed.has(item.id)
 
         return (
           <li key={item.id} role="none">

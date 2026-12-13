@@ -22,6 +22,8 @@ interface ConfirmDialogProps {
   pending?: boolean
   /** 默认危险操作；批量停用这类「可恢复」的动作可以传 `default` */
   variant?: 'destructive' | 'default'
+  /** 前置条件不满足时禁用确认（例如角色还有用户在用），比让用户点完再报错更清楚 */
+  confirmDisabled?: boolean
   onConfirm: () => void
 }
 
@@ -39,6 +41,7 @@ export function ConfirmDialog({
   confirmText,
   pending = false,
   variant = 'destructive',
+  confirmDisabled = false,
   onConfirm,
 }: ConfirmDialogProps) {
   return (
@@ -50,7 +53,11 @@ export function ConfirmDialog({
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel disabled={pending}>取消</AlertDialogCancel>
-          <AlertDialogAction variant={variant} disabled={pending} onClick={onConfirm}>
+          <AlertDialogAction
+            variant={variant}
+            disabled={pending || confirmDisabled}
+            onClick={onConfirm}
+          >
             {pending ? '处理中…' : confirmText}
           </AlertDialogAction>
         </AlertDialogFooter>
