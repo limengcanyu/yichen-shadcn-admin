@@ -13,5 +13,12 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     css: true,
+    /**
+     * jsdom 冷启动在部分机器上要十几秒（组件测试文件越多越明显），
+     * 默认 5s 会让「第一个用例」偶发超时，看起来像业务代码坏了。
+     * 这里放宽到 15s：真正卡死的用例依然会失败，只是不再随机。
+     */
+    testTimeout: 15_000,
+    hookTimeout: 15_000,
   },
 })
