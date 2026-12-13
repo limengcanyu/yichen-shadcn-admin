@@ -20,5 +20,27 @@ export default defineConfig({
      */
     testTimeout: 15_000,
     hookTimeout: 15_000,
+    coverage: {
+      provider: 'v8',
+      reporter: ['text', 'lcov'],
+      include: ['src/**/*.{ts,tsx}'],
+      // shadcn 生成物与测试基建不参与统计，否则阈值会被「没人调用的变体」带偏
+      exclude: [
+        'src/components/ui/**',
+        'src/**/*.test.*',
+        'src/test/**',
+        'src/main.tsx',
+        'src/vite-env.d.ts',
+      ],
+      thresholds: {
+        statements: 80,
+        branches: 70,
+        functions: 75,
+        lines: 80,
+        // 纯函数与数据层是骨架的契约，标准比页面高
+        'src/lib/**': { statements: 90, branches: 85, functions: 90, lines: 90 },
+        'src/api/**': { statements: 85, branches: 80, functions: 85, lines: 85 },
+      },
+    },
   },
 })
