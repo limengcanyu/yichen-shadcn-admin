@@ -6,8 +6,8 @@ import { gotoApp, seedPreferences, seedSession } from './support'
 /** 首次注入 axe 会慢一些，给单条快照 60 秒；功能回归仍用全局 30 秒 */
 test.describe.configure({ timeout: 60_000 })
 
-/** 骨架的 a11y 基线：WCAG 2.1 A/AA。2.2 的目标尺寸等规则留到后续里程碑 */
-const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']
+/** 骨架的 a11y 基线：WCAG 2.1 A/AA，外加 2.2 的 target-size；2.2 其余条款仍靠人工 */
+const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 
 interface AxeViolation {
   id: string

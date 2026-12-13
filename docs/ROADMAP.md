@@ -187,4 +187,4 @@ yichen-shadcn-admin/
 7. ~~打首个 tag（`v0.1.0`）并补 release notes~~ ✅
 8. ~~回归门禁：`pnpm verify`；Playwright 浏览器回归（登录、375/390 溢出、弹层焦点）~~ ✅ 见 `docs/design/E2E-regression.md`
 9. ~~可访问性自动扫描：axe WCAG 2.1 A/AA 进 Playwright 与 CI~~ ✅ 见 `docs/design/M10-axe-a11y.md`
-10. WCAG 2.2 AA（目标尺寸、焦点不被遮挡）、命令面板/通知菜单等弹层快照、人工读屏抽查；Lighthouse 只做报告不做分数门禁
+10. WCAG 2.2 其余条款（焦点不被遮挡、拖拽替代、一致性帮助）、命令面板/通知菜单等弹层快照、人工读屏抽查；Lighthouse 只做报告不做分数门禁

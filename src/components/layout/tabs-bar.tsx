@@ -226,11 +226,11 @@ export function TabsBar() {
                     closeTab(tab.path)
                   }}
                   className={cn(
-                    'mr-1 rounded p-0.5 transition-opacity hover:bg-muted focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                    'mr-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded transition-opacity hover:bg-muted focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
                     active ? 'opacity-70 hover:opacity-100' : 'opacity-0 group-hover:opacity-100',
                   )}
                 >
-                  <X className="size-3" aria-hidden="true" />
+                  <X className="size-3.5" aria-hidden="true" />
                 </button>
               )}
             </div>
