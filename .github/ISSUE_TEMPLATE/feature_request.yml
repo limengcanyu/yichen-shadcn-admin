@@ -1,0 +1,31 @@
+name: 功能建议
+description: 提出新能力或改进
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 想解决什么问题
+      description: 描述场景，而不是直接给方案
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 建议的做法
+      description: 如果有参考实现或设计稿，一并贴上
+    validations:
+      required: false
+  - type: dropdown
+    id: scope
+    attributes:
+      label: 影响范围
+      options:
+        - 布局壳
+        - 鉴权与权限
+        - 表格与表单
+        - 主题与外观
+        - 工程化
+        - 文档
+    validations:
+      required: true

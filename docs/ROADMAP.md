@@ -170,11 +170,15 @@ yichen-shadcn-admin/
 
 ## 10. 下一步（M7 开源化）
 
-1. `CONTRIBUTING.md`：开发命令、组件流程（设计 → 开发 → 测试 → 验收）、提交规范
-2. `CHANGELOG.md`：从 M0 起的里程碑与包体变化
-3. `.github/`：PR 模板、Issue 模板、Dependabot（或 Renovate）
-4. demo 部署：GitHub Pages / 静态托管 + SPA 回退；README 换线上地址
+已完成：
+
+1. ~~`CONTRIBUTING.md`：开发命令、组件流程（设计 → 开发 → 测试 → 验收）、提交规范~~ ✅
+2. ~~`CHANGELOG.md`：从 M0 起的里程碑与包体变化~~ ✅
+3. ~~`.github/`：PR 模板、Issue 模板、Dependabot~~ ✅
+4. ~~demo 部署：GitHub Pages + SPA 回退；README 换线上地址~~ ✅ 见 `docs/DEPLOY.md`
+
+待做：
+
 5. 依赖大版本评估：`@tanstack/react-table` 8 → 9（先看 `DataTable` 封装层）
 6. 可选：可访问性自动扫描接进 CI（跑得起 Lighthouse/axe 的环境）
-7. 配 ESLint 9 flat + Prettier + husky + lint-staged + commitlint，CI 四道门跑通
-8. 写 `docs/design/M0-scaffold.md`，确认后再落代码
+7. 打首个 tag（`v0.1.0`）并补 release notes

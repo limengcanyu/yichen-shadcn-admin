@@ -4,6 +4,8 @@
 
 一套开箱即用的后台起点：布局、登录鉴权、RBAC 权限、数据表格底座、明暗主题、品牌换色、侧边/顶部两套导航，全部按「能删、能换、能扩」的方式组织，不绑定任何后端。
 
+**在线 Demo**：https://limengcanyu.github.io/yichen-shadcn-admin/ （内存 Mock，`admin` / `admin123`）
+
 ## 预览
 
 | 工作台                                         | 登录                                     |
@@ -14,9 +16,9 @@
 
 ## 状态
 
-**M6 体验层完成**：布局、鉴权、RBAC、表格底座、工作台图表、命令面板（⌘K）、顶栏工具组都已就绪，a11y 做了一轮打磨。下一步是 M7 开源化。
+**M7 开源化进行中**：M0–M6 的布局、鉴权、RBAC、表格底座、工作台、命令面板、顶栏工具组已就绪；贡献指南、Issue/PR 模板、Dependabot、GitHub Pages 部署已落地，下一步是依赖大版本评估与首个 tag。
 
-规划见 [docs/ROADMAP.md](docs/ROADMAP.md)，写法约定见 [docs/CODE_STYLE.md](docs/CODE_STYLE.md)，可访问性口径见 [docs/A11Y.md](docs/A11Y.md)。
+规划见 [docs/ROADMAP.md](docs/ROADMAP.md)，写法约定见 [docs/CODE_STYLE.md](docs/CODE_STYLE.md)，可访问性口径见 [docs/A11Y.md](docs/A11Y.md)，部署见 [docs/DEPLOY.md](docs/DEPLOY.md)，贡献流程见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 | 阶段            | 状态   |
 | --------------- | ------ |
