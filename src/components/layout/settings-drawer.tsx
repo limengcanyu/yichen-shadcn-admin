@@ -76,8 +76,16 @@ function Segment<T extends string>({ label, options, value, onChange }: SegmentP
  * 浮层撑不下，抽屉能竖着分组、加项不改结构，手机上也不会被挤出屏幕。
  * 改动即时生效，没有「保存」按钮，状态由两个 store 各自持久化。
  */
-export function SettingsDrawer() {
-  const [open, setOpen] = useState(false)
+interface SettingsDrawerProps {
+  /** 受控打开：顶栏工具组要在「更多」菜单里打开同一个抽屉 */
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+}
+
+export function SettingsDrawer({ open: controlledOpen, onOpenChange }: SettingsDrawerProps = {}) {
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false)
+  const open = controlledOpen ?? uncontrolledOpen
+  const setOpen = onOpenChange ?? setUncontrolledOpen
 
   const mode = useAppearanceStore((state) => state.mode)
   const accent = useAppearanceStore((state) => state.accent)
@@ -98,11 +106,13 @@ export function SettingsDrawer() {
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label="外观与布局设置">
-          <Settings className="size-4" aria-hidden="true" />
-        </Button>
-      </SheetTrigger>
+      {controlledOpen === undefined && (
+        <SheetTrigger asChild>
+          <Button variant="ghost" size="icon" aria-label="外观与布局设置">
+            <Settings className="size-4" aria-hidden="true" />
+          </Button>
+        </SheetTrigger>
+      )}
 
       <SheetContent side="right" showCloseButton={false} className="w-80 gap-0 p-0 sm:max-w-sm">
         <SheetHeader className="border-b px-4 py-3 pr-12">

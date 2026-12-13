@@ -1,12 +1,11 @@
-import { Menu, Search } from 'lucide-react'
+import { Menu } from 'lucide-react'
 import { useState } from 'react'
 
 import { BrandMark } from '@/components/layout/brand-mark'
 import { Breadcrumbs } from '@/components/layout/breadcrumbs'
-import { SettingsDrawer } from '@/components/layout/settings-drawer'
+import { HeaderTools } from '@/components/layout/header-tools'
 import { SidebarSheet } from '@/components/layout/sidebar-sheet'
 import { TopNav } from '@/components/layout/top-nav'
-import { UserMenu } from '@/components/layout/user-menu'
 import { Button } from '@/components/ui/button'
 import { useUiStore } from '@/hooks/use-ui-store'
 
@@ -37,23 +36,7 @@ export function Header({ onOpenCommand }: { onOpenCommand: () => void }) {
 
       {isTop ? <TopNav /> : <Breadcrumbs />}
 
-      <div className="ml-auto flex items-center gap-1">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={onOpenCommand}
-          aria-label="搜索页面或命令（⌘K）"
-          className="gap-2 text-muted-foreground"
-        >
-          <Search className="size-4" aria-hidden="true" />
-          <span className="hidden lg:inline">搜索</span>
-          <kbd className="hidden rounded border border-border/70 px-1.5 py-0.5 font-sans text-[11px] lg:inline">
-            ⌘K
-          </kbd>
-        </Button>
-        <SettingsDrawer />
-        <UserMenu />
-      </div>
+      <HeaderTools onOpenCommand={onOpenCommand} />
 
       <SidebarSheet open={mobileNavOpen} onOpenChange={setMobileNavOpen} />
     </header>
