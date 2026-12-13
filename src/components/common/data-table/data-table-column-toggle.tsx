@@ -1,6 +1,7 @@
 import type { RowData, Table } from '@tanstack/react-table'
 import { Columns3 } from 'lucide-react'
 
+import type { DataTableFeatures } from '@/components/common/data-table/table-features'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import {
@@ -13,10 +14,13 @@ import {
 } from '@/components/ui/dropdown-menu'
 
 interface DataTableColumnToggleProps<TData extends RowData> {
-  table: Table<TData>
+  table: Table<DataTableFeatures, TData>
 }
 
-function readLabel<TData extends RowData>(table: Table<TData>, columnId: string): string {
+function readLabel<TData extends RowData>(
+  table: Table<DataTableFeatures, TData>,
+  columnId: string,
+): string {
   const column = table.getColumn(columnId)
   const definition = column?.columnDef
   // 列显隐菜单只需要一个可读名字：优先取 meta.label（可排序表头的 header 是组件，读不出来），

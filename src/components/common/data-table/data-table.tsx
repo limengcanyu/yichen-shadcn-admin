@@ -1,9 +1,6 @@
 import {
   flexRender,
-  getCoreRowModel,
-  getExpandedRowModel,
-  useReactTable,
-  type ColumnDef,
+  useTable,
   type ExpandedState,
   type RowData,
   type RowSelectionState,
@@ -16,6 +13,10 @@ import { DataTableColumnToggle } from '@/components/common/data-table/data-table
 import { DataTableError } from '@/components/common/data-table/data-table-error'
 import { DataTablePagination } from '@/components/common/data-table/data-table-pagination'
 import { DataTableSkeleton } from '@/components/common/data-table/data-table-skeleton'
+import {
+  dataTableFeatures,
+  type DataTableColumnDef,
+} from '@/components/common/data-table/table-features'
 import { EmptyState } from '@/components/common/empty-state'
 import { Surface } from '@/components/common/surface'
 import { Button } from '@/components/ui/button'
@@ -23,27 +24,8 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { ariaSort, clampPage } from '@/lib/table'
 import { cn } from '@/lib/utils'
 
-// 让列定义可以写 meta.label（列设置菜单用它作为列名），且不影响其他列的写法
-declare module '@tanstack/react-table' {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  interface ColumnMeta<TData extends RowData, TValue> {
-    /** 列在「列设置」里的名字，缺省时用 header 字符串或列 id */
-    label?: string
-    /**
-     * 把列固定在右侧：表格横向滚动时这一列不动。
-     * 操作列用它在窄屏/多列时保持可点，不用拖到最后才看见。
-     */
-    sticky?: 'right'
-    /**
-     * 树形表格的「名称列」：按层级做缩进。
-     * 展开箭头在独立的展开列里，这一列只负责把文字推到正确的缩进位置。
-     */
-    indent?: boolean
-  }
-}
-
 export interface DataTableProps<TData extends RowData> {
-  columns: ColumnDef<TData, unknown>[]
+  columns: DataTableColumnDef<TData>[]
   /** 当前页数据；未加载完时为 `undefined` */
   data: TData[] | undefined
   /** 服务端返回的总条数，用于算页数与「共 N 条」 */
@@ -124,8 +106,8 @@ export function DataTable<TData extends RowData>({
   // 数据变少（筛选后停在高页码）时兜底修正，避免用户看到「第 5 / 1 页」的空表
   const safePage = clampPage(page, total, pageSize)
 
-  const tableColumns = useMemo<ColumnDef<TData, unknown>[]>(() => {
-    const expandColumn: ColumnDef<TData, unknown> | null = getSubRows
+  const tableColumns = useMemo<DataTableColumnDef<TData>[]>(() => {
+    const expandColumn: DataTableColumnDef<TData> | null = getSubRows
       ? {
           id: '__expand',
           header: () => null,
@@ -148,16 +130,15 @@ export function DataTable<TData extends RowData>({
             ) : null,
           enableSorting: false,
           enableHiding: false,
-          size: 36,
         }
       : null
 
-    const withExpand = (list: ColumnDef<TData, unknown>[]) =>
+    const withExpand = (list: DataTableColumnDef<TData>[]) =>
       expandColumn ? [expandColumn, ...list] : list
 
     if (!enableSelection) return withExpand(columns)
 
-    const selectionColumn: ColumnDef<TData, unknown> = {
+    const selectionColumn: DataTableColumnDef<TData> = {
       id: '__select',
       header: ({ table }) => (
         <Checkbox
@@ -181,7 +162,6 @@ export function DataTable<TData extends RowData>({
       ),
       enableSorting: false,
       enableHiding: false,
-      size: 40,
     }
 
     return withExpand([selectionColumn, ...columns])
@@ -202,29 +182,19 @@ export function DataTable<TData extends RowData>({
     return out
   }, [data, getSubRows, getRowId, collapsed])
 
-  const tableSorting = useMemo(
-    () => (sorting ? [{ id: sorting.id, desc: sorting.direction === 'desc' }] : []),
-    [sorting],
-  )
-
   // TanStack Table 返回的函数无法被 React Compiler 安全 memo，官方建议让它跳过该组件
   // oxlint-disable-next-line react/incompatible-library
-  const table = useReactTable({
+  const table = useTable({
+    features: dataTableFeatures,
     data: data ?? [],
     columns: tableColumns,
     getRowId,
-    state: { rowSelection, sorting: tableSorting, expanded: expandedState },
+    state: { rowSelection, expanded: expandedState },
     enableRowSelection: enableSelection,
     onRowSelectionChange: setRowSelection,
-    getCoreRowModel: getCoreRowModel(),
     getSubRows,
-    getExpandedRowModel: getExpandedRowModel(),
     // 展开状态由上面的 expandedState 决定，不让 TanStack 在数据变化时自己重置
     autoResetExpanded: false,
-    // 分页与排序都由服务端完成，这里只提供交互状态
-    manualPagination: true,
-    manualSorting: true,
-    pageCount: Math.max(1, Math.ceil(total / pageSize)),
   })
 
   const selectedRows = table.getSelectedRowModel().rows.map((row) => row.original)

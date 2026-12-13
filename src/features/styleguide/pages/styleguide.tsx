@@ -1,4 +1,4 @@
-import type { ColumnDef } from '@tanstack/react-table'
+import type { DataTableColumnDef } from '@/components/common/data-table/table-features'
 
 import type { MenuRecord } from '@/api/menus'
 import { useState } from 'react'
@@ -141,7 +141,7 @@ const demoMenuRows: DemoMenuRow[] = [
   { id: 'dm_roles', parentId: 'dm_system', title: '角色管理', path: '/system/roles' },
 ]
 
-const demoMenuColumns: ColumnDef<DemoMenuRow, unknown>[] = [
+const demoMenuColumns: DataTableColumnDef<DemoMenuRow>[] = [
   { id: 'title', accessorKey: 'title', header: '名称', meta: { label: '名称', indent: true } },
   { id: 'path', accessorKey: 'path', header: '路径', meta: { label: '路径' } },
 ]
@@ -152,7 +152,7 @@ const demoRows: DemoRow[] = [
   { id: 'd3', name: '王砚', role: '只读', note: '2026-11-28 17:40' },
 ]
 
-const demoColumns: ColumnDef<DemoRow, unknown>[] = [
+const demoColumns: DataTableColumnDef<DemoRow>[] = [
   {
     id: 'name',
     accessorKey: 'name',

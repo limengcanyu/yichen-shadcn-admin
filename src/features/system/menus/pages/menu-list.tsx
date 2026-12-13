@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import type { ColumnDef } from '@tanstack/react-table'
+import type { DataTableColumnDef } from '@/components/common/data-table/table-features'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
 import { toast } from 'sonner'
@@ -109,7 +109,7 @@ export function MenuListPage() {
     setFormOpen(true)
   }, [])
 
-  const columns = useMemo<ColumnDef<MenuRecord, unknown>[]>(
+  const columns = useMemo<DataTableColumnDef<MenuRecord>[]>(
     () => [
       {
         id: 'title',
