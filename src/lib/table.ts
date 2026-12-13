@@ -47,7 +47,10 @@ export function ariaSort(
   return current.direction === 'asc' ? 'ascending' : 'descending'
 }
 
-/** 文档里出现过的每页条数档位，改动时同步分页条与设计文档 */
+/** 默认每页条数：10 条基本能在一屏内看全，不用为看底部而滚动 */
+export const DEFAULT_PAGE_SIZE = 10
+
+/** 每页条数档位，改动时同步分页条、设计文档与测试 */
 export const PAGE_SIZE_OPTIONS = [10, 20, 50] as const
 
 export type SortId = string

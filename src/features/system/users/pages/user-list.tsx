@@ -112,7 +112,7 @@ export function UserListPage() {
       },
       {
         id: 'actions',
-        meta: { label: '操作' },
+        meta: { label: '操作', sticky: 'right' },
         header: () => (
           <DataTableColumnHeader
             title="操作"

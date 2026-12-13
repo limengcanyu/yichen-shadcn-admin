@@ -45,6 +45,24 @@ function makeTable(overrides: Partial<Parameters<typeof DataTable<Row>>[0]> = {}
 }
 
 describe('DataTable', () => {
+  it('声明 sticky 的列在表头与单元格上都固定，且自带不透明底色', () => {
+    const stickyColumns: ColumnDef<Row, unknown>[] = [
+      ...columns,
+      { id: 'actions', header: '操作', cell: () => '⋯', meta: { label: '操作', sticky: 'right' } },
+    ]
+
+    render(makeTable({ columns: stickyColumns }))
+
+    const header = screen.getByRole('columnheader', { name: '操作' })
+    expect(header.className).toContain('sticky')
+    // 没有底色时横向滚动的内容会从固定列下方透出来
+    expect(header.className).toContain('bg-card')
+
+    const firstRow = screen.getAllByRole('row')[1]!
+    const cell = within(firstRow).getAllByRole('cell').at(-1)!
+    expect(cell.className).toContain('sticky')
+  })
+
   it('渲染表头与每一行数据', () => {
     render(makeTable())
 

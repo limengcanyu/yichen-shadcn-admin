@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react'
 
 import type { SortState } from '@/api/types'
-import { nextSort } from '@/lib/table'
+import { DEFAULT_PAGE_SIZE, nextSort } from '@/lib/table'
 
 interface TableQueryState {
   page: number
@@ -20,7 +20,7 @@ interface UseTableQueryResult extends TableQueryState {
   reset: () => void
 }
 
-const INITIAL: TableQueryState = { page: 1, pageSize: 20, sorting: null }
+const INITIAL: TableQueryState = { page: 1, pageSize: DEFAULT_PAGE_SIZE, sorting: null }
 
 /**
  * 表格的查询状态：页码、每页条数、排序。

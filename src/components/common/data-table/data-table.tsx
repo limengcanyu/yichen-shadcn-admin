@@ -27,6 +27,11 @@ declare module '@tanstack/react-table' {
   interface ColumnMeta<TData extends RowData, TValue> {
     /** 列在「列设置」里的名字，缺省时用 header 字符串或列 id */
     label?: string
+    /**
+     * 把列固定在右侧：表格横向滚动时这一列不动。
+     * 操作列用它在窄屏/多列时保持可点，不用拖到最后才看见。
+     */
+    sticky?: 'right'
   }
 }
 
@@ -192,6 +197,9 @@ export function DataTable<TData extends RowData>({
                       'px-4 py-3 font-medium text-muted-foreground',
                       // 复选框列不参与自动分配宽度，否则会被撑成最宽的一列
                       header.column.id === '__select' && 'w-10 pr-0',
+                      // 固定列必须自带不透明背景，否则滚动内容会从下方穿过去
+                      header.column.columnDef.meta?.sticky === 'right' &&
+                        'sticky right-0 z-10 border-l bg-card',
                     )}
                   >
                     {header.isPlaceholder
@@ -207,7 +215,7 @@ export function DataTable<TData extends RowData>({
               <tr
                 key={row.id}
                 data-state={row.getIsSelected() ? 'selected' : undefined}
-                className="border-b transition-colors last:border-0 hover:bg-muted/50 data-[state=selected]:bg-muted/60"
+                className="group border-b transition-colors last:border-0 hover:bg-muted/50 data-[state=selected]:bg-muted/60"
               >
                 {row.getVisibleCells().map((cell) => (
                   <td
@@ -215,6 +223,8 @@ export function DataTable<TData extends RowData>({
                     className={cn(
                       'px-4 py-3 align-middle',
                       cell.column.id === '__select' && 'w-10 pr-0',
+                      cell.column.columnDef.meta?.sticky === 'right' &&
+                        'sticky right-0 z-10 border-l bg-card transition-colors group-hover:bg-muted/50 group-data-[state=selected]:bg-muted/60',
                     )}
                   >
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
