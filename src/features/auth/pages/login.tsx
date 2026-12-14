@@ -1,4 +1,4 @@
-import { Check, Eye, EyeOff } from 'lucide-react'
+import { Check, Eye, EyeOff, KeyRound } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
 
@@ -227,15 +227,21 @@ export function LoginPage() {
               </Button>
             </form>
 
-            <Surface variant="inset" className="mt-5 p-3">
-              <p className="text-xs text-muted-foreground">
-                示例账号：
-                <span className="font-medium text-foreground">{DEMO_CREDENTIALS.account}</span>
-                {' / '}
-                <span className="font-medium text-foreground">{DEMO_CREDENTIALS.password}</span>
-                ，接入后端后删除此区块。
-              </p>
-            </Surface>
+            <div className="mt-5 flex items-start gap-2 rounded-md border border-border/70 bg-muted/40 px-3 py-2.5">
+              <KeyRound
+                className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <div className="min-w-0">
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  示例账号：
+                  <span className="font-medium text-foreground">{DEMO_CREDENTIALS.account}</span>
+                  {' / '}
+                  <span className="font-medium text-foreground">{DEMO_CREDENTIALS.password}</span>
+                </p>
+                <p className="mt-0.5 text-xs text-muted-foreground">接入后端后删除此区块。</p>
+              </div>
+            </div>
           </Surface>
         </div>
       </div>

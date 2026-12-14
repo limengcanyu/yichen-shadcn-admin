@@ -6,6 +6,27 @@ import { cn } from '@/lib/utils'
 
 const HEIGHT = 200
 const PADDING_Y = 18
+// 左边留给纵轴刻度，右边留一点呼吸位，首尾圆点不再贴着卡片边缘
+const PADDING_LEFT = 40
+const PADDING_RIGHT = 8
+
+/** 把数据上限收成「好读的整数」，例如 1920 → 2000，避免刻度出现 1,920 这种值 */
+function niceMax(value: number): number {
+  const magnitude = 10 ** Math.floor(Math.log10(value))
+  const normalized = value / magnitude
+  const steps = [1, 1.5, 2, 2.5, 3, 4, 5, 7.5, 10]
+  const step = steps.find((candidate) => normalized <= candidate) ?? 10
+  return step * magnitude
+}
+
+/** 纵轴只在万位做缩写，千位保留千分位，读起来不用换算 */
+function formatTick(value: number): string {
+  if (value >= 10_000) {
+    const wan = value / 10_000
+    return `${Number.isInteger(wan) ? wan : wan.toFixed(1)}万`
+  }
+  return value.toLocaleString('zh-CN')
+}
 
 interface TrendChartProps {
   points: TrendPoint[]
@@ -59,23 +80,29 @@ export function TrendChart({ points, className }: TrendChartProps) {
   }
 
   const values = points.map((point) => point.value)
-  const max = Math.max(...values, 1)
-  const stepX = points.length > 1 ? width / (points.length - 1) : 0
+  const dataMax = Math.max(...values, 1)
+  const axisMax = niceMax(dataMax)
+  const plotWidth = Math.max(width - PADDING_LEFT - PADDING_RIGHT, 1)
+  const stepX = points.length > 1 ? plotWidth / (points.length - 1) : 0
   const plotHeight = HEIGHT - PADDING_Y * 2
+  const baseline = HEIGHT - PADDING_Y
 
   const coordinates = points.map((point, index) => ({
-    x: points.length > 1 ? index * stepX : width / 2,
-    y: HEIGHT - PADDING_Y - (point.value / max) * plotHeight,
+    x: PADDING_LEFT + (points.length > 1 ? index * stepX : plotWidth / 2),
+    y: baseline - (point.value / axisMax) * plotHeight,
   }))
+  const ticks = [0, axisMax / 2, axisMax]
 
   const linePath = coordinates
     .map(({ x, y }, index) => `${index === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`)
     .join(' ')
-  const areaPath = `${linePath} L${width.toFixed(1)},${HEIGHT} L0,${HEIGHT} Z`
+  const firstX = coordinates[0]!.x
+  const lastX = coordinates[coordinates.length - 1]!.x
+  const areaPath = `${linePath} L${lastX.toFixed(1)},${baseline} L${firstX.toFixed(1)},${baseline} Z`
 
   const peak = points.reduce((best, point) => (point.value > best.value ? point : best), points[0]!)
   const period = points.length === 7 ? '近 7 天' : `近 ${points.length} 天`
-  const summary = `${period}访问趋势：峰值${peak.label} ${peak.value} 次，区间 ${Math.min(...values)}–${max} 次`
+  const summary = `${period}访问趋势：峰值${peak.label} ${peak.value} 次，区间 ${Math.min(...values)}–${dataMax} 次`
 
   const showDots = points.length <= 7
   const lastCoordinate = coordinates[coordinates.length - 1]
@@ -98,21 +125,32 @@ export function TrendChart({ points, className }: TrendChartProps) {
             </linearGradient>
           </defs>
 
-          {/* 三条参考线：只做视觉节奏，不标刻度，具体数值靠 aria 与 hover 文案 */}
-          {[0, 0.5, 1].map((ratio) => {
-            const y = PADDING_Y + plotHeight * ratio
+          {/* 三条参考线 + 纵轴刻度：折线图不能只有形状，没有数值参照 */}
+          {ticks.map((value) => {
+            const y = baseline - (value / axisMax) * plotHeight
             return (
-              <line
-                key={ratio}
-                x1={0}
-                x2={width}
-                y1={y}
-                y2={y}
-                stroke="currentColor"
-                strokeWidth={1}
-                className="text-border"
-                strokeDasharray="3 4"
-              />
+              <g key={value}>
+                <line
+                  x1={PADDING_LEFT}
+                  x2={width - PADDING_RIGHT}
+                  y1={y}
+                  y2={y}
+                  stroke="currentColor"
+                  strokeWidth={1}
+                  className="text-border"
+                  strokeDasharray="3 4"
+                />
+                <text
+                  x={0}
+                  y={y + 3}
+                  fontSize={10}
+                  fill="currentColor"
+                  className="text-muted-foreground"
+                  aria-hidden="true"
+                >
+                  {formatTick(value)}
+                </text>
+              </g>
             )
           })}
 
@@ -149,11 +187,16 @@ export function TrendChart({ points, className }: TrendChartProps) {
         </svg>
 
         {/* 横轴标签独立渲染成 HTML：SVG 文本在不同字号下基线不稳定 */}
-        {points.map((point, index) =>
-          index % labelStep === 0 || index === points.length - 1 ? (
+        {points.map((point, index) => {
+          if (index % labelStep !== 0 && index !== points.length - 1) return null
+          const isLast = index === points.length - 1
+          return (
             <span
               key={point.label + index}
-              className="absolute -translate-x-1/2 text-xs whitespace-nowrap text-muted-foreground"
+              className={cn(
+                'absolute text-xs whitespace-nowrap text-muted-foreground',
+                isLast ? '-translate-x-full' : '-translate-x-1/2',
+              )}
               style={{
                 left: `${(coordinates[index]!.x / width) * 100}%`,
                 top: HEIGHT - 2,
@@ -161,8 +204,8 @@ export function TrendChart({ points, className }: TrendChartProps) {
             >
               {point.label}
             </span>
-          ) : null,
-        )}
+          )
+        })}
       </div>
 
       <TrendDataTable points={points} period={period} />

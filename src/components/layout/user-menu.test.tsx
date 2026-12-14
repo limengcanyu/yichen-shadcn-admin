@@ -47,6 +47,7 @@ describe('用户菜单', () => {
     await user.click(screen.getByRole('button', { name: '用户菜单' }))
     expect(await screen.findByText('管理员')).toBeInTheDocument()
     expect(screen.getByText('admin@yichen.local')).toBeInTheDocument()
+    expect(screen.getByText('超级管理员')).toBeInTheDocument()
 
     await user.click(screen.getByRole('menuitem', { name: '退出登录' }))
 

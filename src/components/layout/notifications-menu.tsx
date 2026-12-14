@@ -66,8 +66,10 @@ export function NotificationsMenu() {
           {unread > 0 && (
             <span
               aria-hidden="true"
-              className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-[var(--accent-brand)] ring-2 ring-background"
-            />
+              className="absolute -top-0.5 -right-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-[var(--accent-brand)] px-1 text-[10px] leading-none font-semibold text-[oklch(0.18_0.02_240)] ring-2 ring-background"
+            >
+              {unread > 9 ? '9+' : unread}
+            </span>
           )}
         </Button>
       </PopoverTrigger>

@@ -25,6 +25,14 @@ describe('TrendChart', () => {
     expect(chart).toHaveAccessibleName(/周六 1920 次/)
   })
 
+  it('纵轴给出取整后的刻度，折线不是一条没有参照的曲线', () => {
+    render(<TrendChart points={points} />)
+
+    expect(screen.getByText('0', { selector: 'text' })).toBeInTheDocument()
+    expect(screen.getByText('1,000', { selector: 'text' })).toBeInTheDocument()
+    expect(screen.getByText('2,000', { selector: 'text' })).toBeInTheDocument()
+  })
+
   it('7 个点时逐点画圆点，悬停能看到具体数值', () => {
     const { container } = render(<TrendChart points={points} />)
 

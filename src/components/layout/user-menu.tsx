@@ -1,4 +1,4 @@
-import { LogOut, Settings } from 'lucide-react'
+import { LogOut } from 'lucide-react'
 import { useNavigate } from 'react-router'
 
 import { logout } from '@/api/auth'
@@ -23,6 +23,7 @@ export function UserMenu() {
   const user = useAuthStore((state) => state.user)
   const signOut = useAuthStore((state) => state.signOut)
   const navigate = useNavigate()
+  const initial = user?.name.slice(0, 1) ?? '未'
 
   async function handleSignOut() {
     try {
@@ -41,22 +42,36 @@ export function UserMenu() {
         <Button variant="ghost" size="icon" aria-label="用户菜单">
           <span
             aria-hidden="true"
-            className="grid size-7 place-items-center rounded-full bg-muted text-xs font-medium"
+            className="grid size-7 place-items-center rounded-full bg-[var(--accent-brand)]/12 text-xs font-semibold text-[var(--accent-brand)] ring-1 ring-[var(--accent-brand)]/20"
           >
-            {user?.name.slice(0, 1) ?? '未'}
+            {initial}
           </span>
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-48">
-        <DropdownMenuLabel>
-          <span className="block text-sm font-medium">{user?.name ?? '未登录'}</span>
-          <span className="block truncate text-xs text-muted-foreground">{user?.email ?? '—'}</span>
+      <DropdownMenuContent align="end" className="w-56">
+        <DropdownMenuLabel className="py-2.5">
+          <div className="flex items-center gap-2.5">
+            <span
+              aria-hidden="true"
+              className="grid size-8 shrink-0 place-items-center rounded-full bg-[var(--accent-brand)]/12 text-sm font-semibold text-[var(--accent-brand)] ring-1 ring-[var(--accent-brand)]/20"
+            >
+              {initial}
+            </span>
+            <div className="min-w-0">
+              <span className="block truncate text-sm font-medium">{user?.name ?? '未登录'}</span>
+              <span className="block truncate text-xs text-muted-foreground">
+                {user?.email ?? '—'}
+              </span>
+            </div>
+          </div>
+          {user?.roleName && (
+            <span className="mt-2 inline-flex w-fit items-center gap-1 rounded-full border border-border bg-muted/50 px-1.5 py-0.5 text-[10px] text-muted-foreground">
+              <span className="size-1 rounded-full bg-[var(--accent-brand)]" aria-hidden="true" />
+              {user.roleName}
+            </span>
+          )}
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem disabled>
-          <Settings className="size-4" aria-hidden="true" />
-          个人设置
-        </DropdownMenuItem>
         <DropdownMenuItem onSelect={handleSignOut}>
           <LogOut className="size-4" aria-hidden="true" />
           退出登录

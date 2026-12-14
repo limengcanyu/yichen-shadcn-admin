@@ -137,7 +137,7 @@ export function SettingsDrawer({
           <Button
             variant="ghost"
             size="icon-sm"
-            className="absolute top-3 right-3 focus:outline-2 focus:outline-offset-2 focus:outline-ring focus:outline-solid"
+            className="absolute top-3 right-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
             aria-label="关闭设置"
           >
             <X className="size-4" aria-hidden="true" />
