@@ -220,7 +220,7 @@ export function StyleguidePage() {
             {colors.map((color) => (
               <li key={color.name} className="space-y-1.5">
                 <div className={`h-10 rounded-md border ${color.className}`} />
-                <p className="text-xs text-muted-foreground">{color.name}</p>
+                <p className="text-xs break-words text-muted-foreground">{color.name}</p>
               </li>
             ))}
           </ul>

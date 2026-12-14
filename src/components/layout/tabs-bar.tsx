@@ -161,7 +161,7 @@ export function TabsBar() {
             <div
               key={tab.path}
               className={cn(
-                'group relative flex max-w-[200px] min-w-[120px] items-center rounded-t-md transition-colors',
+                'group relative flex max-w-[12.5rem] min-w-[7.5rem] items-center rounded-t-md transition-colors',
                 active
                   ? 'bg-[var(--nav-active-bg)] text-[var(--nav-active-fg)]'
                   : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',

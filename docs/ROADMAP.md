@@ -136,6 +136,7 @@ yichen-shadcn-admin/
 | M10 axe 门禁 ✅      | WCAG 2.1 A/AA 自动扫描进 Playwright 与 CI；13 个快照覆盖登录、五个核心页面明暗与设置抽屉                                                                      | `e2e/a11y.spec.ts`、`src/index.css`、`components/layout/header-tools.tsx`、`docs/design/M10-axe-a11y.md`                                          | 13/13 快照 0 违规；全量 E2E 20 例在 Chromium 与 Edge 均通过                |
 | M11 WCAG 2.2 收口 ✅ | 焦点不被吸顶栏遮挡加 `scroll-padding-top` 与键盘前后遍历回归；命令面板 listbox 语义、背景 inert；命令面板/通知/用户菜单进 axe 快照；拖拽/帮助条款定性为不适用 | `src/index.css`、`components/layout/{app-shell,command-palette,user-menu}.tsx`、`e2e/{a11y,focus}.spec.ts`、`docs/design/M11-wcag22-remaining.md` | 16/16 axe 快照 0 违规；24/24 E2E；焦点 `top` 不低于吸顶底边                |
 | M12 图表数据表 ✅    | 趋势图下加原生 `<details>` 等价数据表，逐点数值可读；30 天内部滚动，表头 sticky、行头语义化                                                                   | `features/dashboard/components/{trend-chart,trend-data-table}.tsx`、`trend-chart.test.tsx`、`docs/design/M12-trend-data-table.md`                 | 数据表可展开；7/30 天逐点可读；axe 16/16、E2E 24/24 不回归                 |
+| M13 200% 缩放 ✅     | 1280 宽下根字号 200% 回归；页签宽度改 rem、色板名称可断词，补登录页与五个核心页面 E2E                                                                         | `e2e/zoom.spec.ts`、`components/layout/tabs-bar.tsx`、`features/styleguide/pages/styleguide.tsx`、`docs/design/M13-text-zoom.md`                  | 页面无横向溢出；页签不截断；E2E 25/25、axe 16/16                           |
 
 依赖关系：M0 → M1 → M2 → M3 硬串行；M1.5/M1.6 是视觉层，做在 M2 之前，避免后面页面各自硬编码颜色；M1.7 是壳层形态，先于 M2 定掉，登录后的每一屏都受益；M4、M5 复用 M3 底座；M6、M7 收尾。
 
@@ -191,3 +192,4 @@ yichen-shadcn-admin/
 9. ~~可访问性自动扫描：axe WCAG 2.1 A/AA 进 Playwright 与 CI~~ ✅ 见 `docs/design/M10-axe-a11y.md`
 10. ~~WCAG 2.2 其余条款（焦点不被遮挡、拖拽替代、一致性帮助）、命令面板/通知菜单等弹层快照~~ ✅ 见 `docs/design/M11-wcag22-remaining.md`；剩余人工读屏抽查、200% 缩放与 Lighthouse 报告，不做分数门禁
 11. ~~图表等价数据表：趋势图逐点数值对读屏不可达~~ ✅ 见 `docs/design/M12-trend-data-table.md`
+12. ~~200% 文本缩放：核心页面与页签在桌面放大后不裁切~~ ✅ 见 `docs/design/M13-text-zoom.md`

@@ -29,7 +29,7 @@ export function renderWithProviders(ui: ReactElement, options?: Omit<RenderOptio
     return (
       <QueryClientProvider client={client}>
         {children}
-        <Toaster />
+        <Toaster duration={Number.POSITIVE_INFINITY} />
       </QueryClientProvider>
     )
   }

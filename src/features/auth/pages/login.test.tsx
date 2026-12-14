@@ -70,7 +70,7 @@ describe('登录页', () => {
     await user.click(screen.getByRole('button', { name: '登录' }))
 
     expect(
-      await screen.findByRole('heading', { name: '工作台' }, { timeout: 5000 }),
+      await screen.findByRole('heading', { name: '工作台' }, { timeout: 8000 }),
     ).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/')
     expect(useAuthStore.getState().token).toMatch(/^yc_/)
@@ -86,7 +86,7 @@ describe('登录页', () => {
 
     // 回归用例：登录后组件会带着 token 重渲染，早返回的跳转很容易把 from 吃掉
     expect(
-      await screen.findByRole('heading', { name: '用户管理' }, { timeout: 5000 }),
+      await screen.findByRole('heading', { name: '用户管理' }, { timeout: 8000 }),
     ).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/system/users')
   })

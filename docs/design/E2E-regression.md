@@ -24,6 +24,7 @@ M8.4 修的就是前两类问题，但验收脚本放在 `/tmp`，依赖本机 E
 | 响应式矩阵 | 375/390 × 侧边/顶部 × 明暗 × 6 路由，`scrollWidth <= clientWidth + 1`                                 |
 | 弹层焦点   | 命令面板、设置抽屉、移动导航关闭后，焦点回到各自触发按钮；首 Tab 落跳过链接                           |
 | 焦点遮挡   | 用户列表正向/反向各 60 次 Tab，内容区焦点 `top` 不低于 header + 页签条底边                            |
+| 文本缩放   | 1280 宽下把根字号设为 200%，登录页与五个核心页面无页面级横向溢出，页签文字不被 `truncate` 截断        |
 | 可访问性   | 登录、五个核心页面明暗、设置抽屉与命令面板/通知/用户菜单共 16 个 axe WCAG 2.1 A/AA + 2.2 快照，0 违规 |
 
 **非目标（明确不做）**
@@ -42,6 +43,7 @@ M8.4 修的就是前两类问题，但验收脚本放在 `/tmp`，依赖本机 E
 - 脚本：
   - `pnpm test:e2e`：跑全部 E2E；
   - `pnpm test:e2e:a11y`：只跑 axe 可访问性快照；
+  - `pnpm test:e2e:zoom`：只跑 200% 文本缩放；
   - `pnpm test:e2e:edge`：用本机 Microsoft Edge 跑同一套用例；
   - `pnpm test:e2e:ui`：本地调试；
   - `pnpm test:e2e:report`：打开上一次 HTML 报告。
@@ -107,7 +109,7 @@ document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1
 - 报告失败时能直接看到「哪个宽度/导航/主题/路由」；
 - `pnpm verify` 不包含 E2E，保持本地快速门禁；E2E 单独跑。
 
-实际结果（2026-12-13）：功能回归 8 例 + axe 16 例，共 24 例 / 单 worker 约 2.2 分钟；48 组矩阵约 46 秒。M11 新增的焦点遮挡用例在移除 `scroll-padding-top` 时会失败，确认不是空跑。首轮还抓到一个真实问题——趋势图首帧按 640 宽绘制，窄屏在 ResizeObserver 回调前会撑出横向滚动，已改为 layout effect 先量容器宽度。
+实际结果（2026-12-14）：功能回归 9 例 + axe 16 例，共 25 例 / 单 worker 约 2.4 分钟；48 组矩阵约 46 秒。M11 新增的焦点遮挡用例在移除 `scroll-padding-top` 时会失败，M13 的 200% 用例在页签仍用像素宽度时会抓到文字截断，确认都不是空跑。首轮还抓到一个真实问题——趋势图首帧按 640 宽绘制，窄屏在 ResizeObserver 回调前会撑出横向滚动，已改为 layout effect 先量容器宽度。
 
 ## 8. 风险与取舍
 
