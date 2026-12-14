@@ -2,9 +2,11 @@
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f8f9fb" />
     <script>
       // 首屏防闪烁：在样式生效前把主题、主题色、密度写到 <html> 上，避免先亮后暗、先蓝后青。
-      // 这里的 key 与默认值必须与 src/lib/theme.ts、src/lib/appearance.ts 一致。
+      // 这里的 key、默认值与颜色必须与 src/lib/theme.ts、src/lib/appearance.ts 一致。
       ;(function () {
         try {
           var raw = localStorage.getItem('yichen-admin.theme')
@@ -19,18 +21,47 @@
           document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
           document.documentElement.dataset.accent = accent
           document.documentElement.dataset.density = density
+
+          // 手机浏览器的地址栏跟随画布色，避免暗色页面顶一条亮色带
+          var themeColor = document.querySelector('meta[name="theme-color"]')
+          if (themeColor) themeColor.setAttribute('content', dark ? '#0a0a0a' : '#f8f9fb')
         } catch (error) {
           // 存储不可用（如隐私模式）时退回亮色 + 默认外观，不影响页面可用性
         }
       })()
     </script>
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="apple-touch-icon" href="%BASE_URL%apple-touch-icon.png" />
     <meta
       name="description"
-      content="yichen-shadcn-admin · 基于 shadcn/ui 的开源通用管理后台骨架"
+      content="yichen admin 是一套开箱即用的 React 管理后台骨架：shadcn/ui + Tailwind 4 + TypeScript，内置 RBAC、数据表格、多页签、命令面板与 WCAG 2.2 可访问性底座。"
     />
-    <title>yichen-shadcn-admin</title>
+    <title>yichen admin · shadcn/ui 管理后台骨架</title>
+    <link rel="canonical" href="https://limengcanyu.github.io/yichen-shadcn-admin/" />
+
+    <!-- 部署地址变更时，og:url 与 og:image 需要同步改成新域名 -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="yichen admin" />
+    <meta property="og:title" content="yichen admin · 生产级 shadcn/ui 管理后台骨架" />
+    <meta
+      property="og:description"
+      content="React 19 + TypeScript + Tailwind 4，内置 RBAC、数据表格、多页签、命令面板与可访问性门禁，开箱即用。"
+    />
+    <meta property="og:url" content="https://limengcanyu.github.io/yichen-shadcn-admin/" />
+    <meta property="og:image" content="https://limengcanyu.github.io/yichen-shadcn-admin/og.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="yichen admin 工作台界面预览" />
+    <meta property="og:locale" content="zh_CN" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="yichen admin · 生产级 shadcn/ui 管理后台骨架" />
+    <meta
+      name="twitter:description"
+      content="React 19 + TypeScript + Tailwind 4，内置 RBAC、数据表格、多页签、命令面板与可访问性门禁，开箱即用。"
+    />
+    <meta name="twitter:image" content="https://limengcanyu.github.io/yichen-shadcn-admin/og.png" />
   </head>
   <body class="bg-canvas">
     <div id="root"></div>

@@ -8,6 +8,9 @@ export type ThemeMode = 'light' | 'dark' | 'system'
 
 export const THEME_STORAGE_KEY = 'yichen-admin.theme'
 
+/** 与 index.html 的内联防闪烁脚本保持一致；浏览器地址栏用它跟随画布色 */
+export const THEME_BACKGROUND = { light: '#f8f9fb', dark: '#0a0a0a' } as const
+
 /** 把三态主题解析成最终生效的两态，`system` 交给操作系统决定 */
 export function resolveTheme(mode: ThemeMode): 'light' | 'dark' {
   if (mode !== 'system') return mode
@@ -25,4 +28,7 @@ export function applyTheme(mode: ThemeMode): void {
   root.classList.toggle('dark', resolved === 'dark')
   // 让原生控件（滚动条、输入框）跟随主题
   root.style.colorScheme = resolved
+
+  const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+  if (themeColor) themeColor.content = THEME_BACKGROUND[resolved]
 }
