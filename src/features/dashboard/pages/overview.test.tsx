@@ -17,11 +17,12 @@ afterEach(() => {
 })
 
 describe('工作台', () => {
-  it('默认加载近 7 天趋势并给出区间总量', async () => {
+  it('默认加载近 7 天趋势与渠道总量', async () => {
     renderWithProviders(<OverviewPage />)
 
     expect(await screen.findByRole('img', { name: /近 7 天访问趋势/ })).toBeInTheDocument()
-    expect(screen.getByText(/近 7 天共 [\d,]+ 次访问/)).toBeInTheDocument()
+    expect(screen.getByText('近 7 天每日访问量')).toBeInTheDocument()
+    expect(screen.getByText('本期合计')).toBeInTheDocument()
   })
 
   it('切到近 30 天会重新取数，图与占比描述同步换掉', async () => {

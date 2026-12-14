@@ -126,6 +126,7 @@ export function OverviewPage() {
   const metrics = query.data
   const trendPoints = metrics?.trend ?? []
   const channelShares = metrics?.channels ?? []
+  const totalVisits = metrics?.total ?? 0
   const periodLabel = range === '7d' ? '近 7 天' : '近 30 天'
 
   return (
@@ -145,11 +146,7 @@ export function OverviewPage() {
       <div className="grid gap-4 lg:grid-cols-3">
         <SectionCard
           title="访问趋势"
-          description={
-            metrics
-              ? `${periodLabel}共 ${metrics.total.toLocaleString('zh-CN')} 次访问`
-              : periodLabel
-          }
+          description={metrics ? `${periodLabel}每日访问量` : periodLabel}
           variant="glass"
           className="lg:col-span-2"
           actions={
@@ -210,22 +207,39 @@ export function OverviewPage() {
           ) : query.isError ? (
             <p className="py-10 text-center text-sm text-muted-foreground">数据暂不可用</p>
           ) : (
-            <ul className="space-y-3">
-              {channelShares.map((channel) => (
-                <li key={channel.name} className="space-y-1.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span>{channel.name}</span>
-                    <span className="text-muted-foreground tabular-nums">{channel.percent}%</span>
-                  </div>
-                  <div className="h-1.5 overflow-hidden rounded-full bg-muted">
-                    <div
-                      className="h-full rounded-full bg-[var(--accent-brand)]"
-                      style={{ width: `${channel.percent}%` }}
-                    />
-                  </div>
-                </li>
-              ))}
-            </ul>
+            <div className="flex h-full flex-col">
+              <ul className="space-y-4">
+                {channelShares.map((channel) => {
+                  const visits = Math.round((totalVisits * channel.percent) / 100)
+
+                  return (
+                    <li key={channel.name} className="space-y-2">
+                      <div className="flex items-baseline justify-between gap-3">
+                        <span className="text-sm">{channel.name}</span>
+                        <span className="text-xs text-muted-foreground tabular-nums">
+                          <span className="font-medium text-foreground">{channel.percent}%</span>
+                          {' · '}
+                          {visits.toLocaleString('zh-CN')} 次
+                        </span>
+                      </div>
+                      <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+                        <div
+                          className="h-full rounded-full bg-[var(--accent-brand)]"
+                          style={{ width: `${channel.percent}%` }}
+                        />
+                      </div>
+                    </li>
+                  )
+                })}
+              </ul>
+
+              <div className="mt-auto flex items-center justify-between border-t pt-4 text-xs">
+                <span className="text-muted-foreground">本期合计</span>
+                <span className="text-sm font-medium tabular-nums">
+                  {totalVisits.toLocaleString('zh-CN')} 次
+                </span>
+              </div>
+            </div>
           )}
         </SectionCard>
       </div>

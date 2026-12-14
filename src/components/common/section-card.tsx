@@ -27,7 +27,7 @@ export function SectionCard({
   children,
 }: SectionCardProps) {
   return (
-    <Surface variant={variant} className={cn('p-5', className)}>
+    <Surface variant={variant} className={cn('flex flex-col p-5', className)}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-base font-medium">{title}</h2>
@@ -35,7 +35,7 @@ export function SectionCard({
         </div>
         {actions && <div className="shrink-0">{actions}</div>}
       </div>
-      <div className="mt-4">{children}</div>
+      <div className="mt-4 flex-1">{children}</div>
     </Surface>
   )
 }
