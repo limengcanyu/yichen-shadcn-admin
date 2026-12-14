@@ -49,3 +49,27 @@ test('375/390 全路由无页面级横向溢出', async ({ page }) => {
     }
   }
 })
+
+/**
+ * 桌面短屏也要一屏看完当前页：用户管理默认 10 行，底部必须带分页。
+ * 这条用例守住「不需要上下滚动才能看到全部内容」的体验要求。
+ */
+test('1440×900 用户列表 10 行与分页同屏，不需要纵向滚动', async ({ page }) => {
+  await seedSession(page)
+  await seedPreferences(page, { mode: 'dark', navLayout: 'sidebar' })
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await gotoApp(page, '/system/users')
+
+  await expect(page.getByRole('heading', { name: '用户管理' })).toBeVisible()
+  await expect(page.locator('tbody tr')).toHaveCount(10)
+
+  const nextPage = page.getByRole('button', { name: '下一页' })
+  const box = await nextPage.boundingBox()
+  expect(box, '分页条未渲染').not.toBeNull()
+  expect(box!.y + box!.height).toBeLessThanOrEqual(900)
+
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollHeight - document.documentElement.clientHeight,
+  )
+  expect(overflow, '用户列表仍有页面级纵向滚动').toBeLessThanOrEqual(0)
+})

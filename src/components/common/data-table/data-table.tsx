@@ -239,7 +239,7 @@ export function DataTable<TData extends RowData>({
                     scope="col"
                     aria-sort={sortable ? ariaSort(sorting, header.column.id) : undefined}
                     className={cn(
-                      'px-4 py-3 font-medium text-muted-foreground',
+                      'px-4 py-2 font-medium text-muted-foreground',
                       // 复选框列不参与自动分配宽度，否则会被撑成最宽的一列
                       header.column.id === '__select' && 'w-10 pr-0',
                       header.column.id === '__expand' && 'w-9 pr-0',
@@ -267,7 +267,7 @@ export function DataTable<TData extends RowData>({
                   <td
                     key={cell.id}
                     className={cn(
-                      'px-4 py-3 align-middle',
+                      'px-4 py-2 align-middle',
                       cell.column.id === '__select' && 'w-10 pr-0',
                       cell.column.id === '__expand' && 'w-9 pr-0',
                       cell.column.columnDef.meta?.sticky === 'right' &&
