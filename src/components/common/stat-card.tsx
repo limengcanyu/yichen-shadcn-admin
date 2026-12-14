@@ -68,7 +68,7 @@ export function StatCard({
         )}
 
         {series && series.length > 1 && (
-          <span aria-hidden="true" className="flex h-6 items-end gap-0.5">
+          <span aria-hidden="true" className="hidden h-6 items-end gap-0.5 sm:flex">
             {series.map((point, index) => (
               <span
                 key={index}
